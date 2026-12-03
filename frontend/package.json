@@ -3,7 +3,11 @@
   "private": true,
   "author": "franciscocalvo.dev <franciscocalvo.dev@gmail.com>",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/FranCalvoDev/chax.git", "directory": "frontend" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FranCalvoDev/chax.git",
+    "directory": "frontend"
+  },
   "homepage": "https://chax-cxcw.vercel.app",
   "version": "1.0.0",
   "description": "Cliente web de Chax: espacios de trabajo, canales y mensajes para equipos",
@@ -14,6 +18,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3"

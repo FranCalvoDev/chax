@@ -103,9 +103,9 @@ export function Avatar ({ name, size }) {
 }
 
 /* ---------- Estado vacío ---------- */
-export function EmptyState ({ icon = 'chat', title, children, action }) {
+export function EmptyState ({ icon = 'chat', title, children, action, center = false }) {
   return (
-    <div className="empty-state">
+    <div className={`empty-state${center ? ' empty-state--center' : ''}`}>
       <span className="empty-state__icon"><Icon name={icon} /></span>
       <h2>{title}</h2>
       {children && <p>{children}</p>}

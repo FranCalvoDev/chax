@@ -10,6 +10,8 @@ import { Sidebar } from './Sidebar.jsx'
 import { ChannelView } from './ChannelView.jsx'
 import { ChannelFormModal } from './ChannelFormModal.jsx'
 
+const SIDEBAR_ID = 'workspace-sidebar'
+
 export default function WorkspacePage () {
   const { workspaceId, channelId } = useParams()
   const navigate = useNavigate()
@@ -41,6 +43,14 @@ export default function WorkspacePage () {
   // En móvil cerramos el panel lateral al cambiar de canal
   useEffect(() => { setSidebarOpen(false) }, [location.pathname])
 
+  // Escape cierra el panel lateral en móvil
+  useEffect(() => {
+    if (!sidebarOpen) return
+    const handleKey = event => { if (event.key === 'Escape') setSidebarOpen(false) }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
+  }, [sidebarOpen])
+
   function handleChannelSaved (saved, mode) {
     setData(previous => {
       const others = previous.channels.filter(channel => channel.id !== saved.id)
@@ -67,14 +77,23 @@ export default function WorkspacePage () {
       className="icon-btn menu-toggle"
       aria-label={sidebarOpen ? 'Cerrar lista de canales' : 'Abrir lista de canales'}
       aria-expanded={sidebarOpen}
+      aria-controls={SIDEBAR_ID}
       onClick={() => setSidebarOpen(open => !open)}
     >
       <Icon name={sidebarOpen ? 'close' : 'menu'} />
     </button>
   )
 
+  // Mientras carga mostramos el mismo esqueleto (barra lateral + panel) para que nada salte
   if (loading) {
-    return (<><AppHeader full /><LoadingBlock label="Abriendo el espacio de trabajo…" /></>)
+    return (
+      <div className="workspace">
+        <div className="sidebar sidebar--placeholder" aria-hidden="true" />
+        <main className="workspace__main">
+          <LoadingBlock label="Abriendo el espacio de trabajo…" />
+        </main>
+      </div>
+    )
   }
 
   if (error) {
@@ -98,10 +117,10 @@ export default function WorkspacePage () {
 
   return (
     <>
-      <AppHeader full leading={menuToggle} />
       <div className="workspace">
         {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
         <Sidebar
+          id={SIDEBAR_ID}
           open={sidebarOpen}
           workspace={workspace}
           channels={channels}
@@ -109,30 +128,50 @@ export default function WorkspacePage () {
           onCreateChannel={() => setChannelModal({ mode: 'create' })}
         />
 
-        <section className="workspace__main" aria-label="Canal">
+        <main className="workspace__main">
           {activeChannel && (
             <ChannelView
               key={activeChannel.id}
               workspace={workspace}
               channel={activeChannel}
               canManage={manage}
+              leading={menuToggle}
               onEditChannel={() => setChannelModal({ mode: 'edit', channel: activeChannel })}
               onChannelDeleted={handleChannelDeleted}
             />
           )}
 
-          {!activeChannel && channels.length === 0 && (
-            <EmptyState icon="hash" title="Este espacio no tiene canales">
-              {manage ? 'Creá el primer canal desde la barra lateral.' : 'Pedile a un admin que cree un canal.'}
-            </EmptyState>
-          )}
+          {!activeChannel && (
+            <>
+              <header className="channel__header">
+                {menuToggle}
+                <div className="channel__title"><h1>{workspace.name}</h1></div>
+              </header>
 
-          {!activeChannel && channels.length > 0 && channelId && (
-            <EmptyState icon="hash" title="Canal no encontrado">
-              Puede que lo hayan eliminado. Elegí otro canal de la lista.
-            </EmptyState>
+              {channels.length === 0 && (
+                <EmptyState
+                  icon="hash"
+                  title="Este espacio todavía no tiene canales"
+                  action={manage && (
+                    <button type="button" className="btn btn--primary" onClick={() => setChannelModal({ mode: 'create' })}>
+                      <Icon name="plus" /> Crear el primer canal
+                    </button>
+                  )}
+                >
+                  {manage
+                    ? 'Los canales separan las conversaciones por tema: #general, #diseño, #soporte…'
+                    : 'Sólo un owner o un admin puede crear canales. Pedile a alguien del equipo que arme el primero.'}
+                </EmptyState>
+              )}
+
+              {channels.length > 0 && channelId && (
+                <EmptyState icon="hash" title="Este canal ya no existe">
+                  Puede que lo hayan eliminado. Elegí otro canal de la lista.
+                </EmptyState>
+              )}
+            </>
           )}
-        </section>
+        </main>
       </div>
 
       {channelModal && (

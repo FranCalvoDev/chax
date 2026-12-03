@@ -1,4 +1,5 @@
-const AVATAR_COLORS = ['#0f766e', '#7c3aed', '#db2777', '#ea580c', '#2563eb', '#16a34a', '#9333ea', '#0891b2']
+// Tonos terrosos que conviven con la paleta (todos con texto blanco ≥ 4.5:1)
+const AVATAR_COLORS = ['#2f6f62', '#8a4f7d', '#a8502f', '#476a9c', '#6f6128', '#5b5f97', '#377583', '#94443f']
 
 /** Color estable a partir de un texto (el mismo nombre siempre da el mismo color) */
 export function colorFor (text = '') {
@@ -15,12 +16,14 @@ export function initials (name = '') {
   return (first + second).toUpperCase()
 }
 
-const timeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit' })
+const timeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const dayFormatter = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export const formatTime = value => timeFormatter.format(new Date(value))
 export const formatDate = value => dateFormatter.format(new Date(value))
+/** "miércoles, 3 de diciembre" (sin argumento: hoy) */
+export const formatLongDate = (value = Date.now()) => dayFormatter.format(new Date(value))
 
 export function formatDay (value) {
   const date = new Date(value)

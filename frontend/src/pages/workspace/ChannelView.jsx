@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useAction, useAsync } from '../../hooks/useAsync.js'
 import { ConfirmDialog } from '../../components/Modal.jsx'
 import { Icon } from '../../components/Icon.jsx'
-import { Alert, EmptyState, ErrorAlert, LoadingBlock } from '../../components/ui.jsx'
+import { Button, ErrorAlert } from '../../components/ui.jsx'
 import { formatDay } from '../../utils/format.js'
 import { MessageItem } from './MessageItem.jsx'
 import { Composer } from './Composer.jsx'
@@ -12,27 +12,65 @@ import { Composer } from './Composer.jsx'
 const POLL_INTERVAL_MS = 4000
 const PAGE_SIZE = 100
 const GROUP_WINDOW_MS = 5 * 60 * 1000
+const NEAR_BOTTOM_PX = 120
 
-/** Decide si un mensaje se muestra con cabecera (autor) o agrupado con el anterior */
-function withLayoutHints (messages) {
-  return messages.map((message, index) => {
+/**
+ * Agrupa los mensajes por día (para el separador fijo) y marca cuáles van
+ * pegados al anterior: mismo autor dentro de los 5 minutos.
+ */
+function groupByDay (messages) {
+  const days = []
+  messages.forEach((message, index) => {
     const previous = messages[index - 1]
-    const day = new Date(message.createdAt).toDateString()
-    const newDay = !previous || new Date(previous.createdAt).toDateString() !== day
+    const dayKey = new Date(message.createdAt).toDateString()
+    if (!days.length || days.at(-1).key !== dayKey) days.push({ key: dayKey, label: formatDay(message.createdAt), items: [] })
     const grouped = Boolean(
       previous &&
-      !newDay &&
+      new Date(previous.createdAt).toDateString() === dayKey &&
       previous.author?.id === message.author?.id &&
       new Date(message.createdAt) - new Date(previous.createdAt) < GROUP_WINDOW_MS
     )
-    return { message, newDay, grouped }
+    days.at(-1).items.push({ message, grouped })
   })
+  return days
 }
 
-export function ChannelView ({ workspace, channel, canManage, onEditChannel, onChannelDeleted }) {
+/** Filas grises con la forma de un mensaje: la estructura no salta al cargar */
+function MessageSkeleton () {
+  const rows = [[96, 78], [128, 52], [84, 90], [110, 36], [72, 64]]
+  return (
+    <div className="skeleton" aria-busy="true">
+      <span className="visually-hidden" role="status">Cargando mensajes…</span>
+      {rows.map(([name, text], index) => (
+        <div className="skeleton__row" key={index}>
+          <span className="skeleton__block skeleton__avatar" />
+          <span className="skeleton__lines">
+            <span className="skeleton__block" style={{ width: name, height: 10 }} />
+            <span className="skeleton__block" style={{ width: `${text}%`, height: 10 }} />
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ChannelIntro ({ channel, empty }) {
+  return (
+    <div className="channel-intro">
+      <span className="channel-intro__mark" aria-hidden="true">#</span>
+      <h2>Este es el comienzo de #{channel.name}</h2>
+      {channel.description && <p>{channel.description}</p>}
+      {empty && <p className="channel-intro__hint">Todavía no hay mensajes. Escribí el primero abajo.</p>}
+    </div>
+  )
+}
+
+export function ChannelView ({ workspace, channel, canManage, leading, onEditChannel, onChannelDeleted }) {
   const { user } = useAuth()
   const listRef = useRef(null)
   const stickToBottom = useRef(true)
+  const knownIds = useRef(null) // ids ya vistos: sólo los que llegan después se resaltan
+  const [hasNew, setHasNew] = useState(false)
   const [toDelete, setToDelete] = useState(null) // mensaje a borrar
   const [confirmChannelDelete, setConfirmChannelDelete] = useState(false)
 
@@ -41,6 +79,7 @@ export function ChannelView ({ workspace, channel, canManage, onEditChannel, onC
     [workspace.id, channel.id]
   )
   const messages = data ?? []
+  if (data && knownIds.current === null) knownIds.current = new Set(data.map(message => message.id))
 
   // Actualización periódica (sólo con la pestaña visible)
   useEffect(() => {
@@ -50,15 +89,25 @@ export function ChannelView ({ workspace, channel, canManage, onEditChannel, onC
     return () => clearInterval(interval)
   }, [reload])
 
-  // Mantener el scroll abajo si el usuario ya estaba abajo
+  // Mantener el scroll abajo si el usuario ya estaba abajo; si no, avisar que hay mensajes nuevos
   useLayoutEffect(() => {
     const list = listRef.current
+    const arrived = messages.some(message => !knownIds.current?.has(message.id))
     if (list && stickToBottom.current) list.scrollTop = list.scrollHeight
+    else if (arrived) setHasNew(true)
+    messages.forEach(message => knownIds.current?.add(message.id))
   }, [messages])
 
   function handleScroll () {
     const list = listRef.current
-    stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 120
+    stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_BOTTOM_PX
+    if (stickToBottom.current && hasNew) setHasNew(false)
+  }
+
+  function jumpToLatest () {
+    const list = listRef.current
+    list.scrollTo({ top: list.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    setHasNew(false)
   }
 
   function upsertMessage (saved) {
@@ -92,11 +141,14 @@ export function ChannelView ({ workspace, channel, canManage, onEditChannel, onC
     onChannelDeleted(channel.id)
   })
 
+  const reconnecting = Boolean(error && data)
+
   return (
     <>
       <header className="channel__header">
+        {leading}
         <div className="channel__title">
-          <h1># {channel.name}</h1>
+          <h1><span className="channel__hash" aria-hidden="true">#</span>{channel.name}</h1>
           {channel.description && <p title={channel.description}>{channel.description}</p>}
         </div>
         {canManage && (
@@ -111,35 +163,59 @@ export function ChannelView ({ workspace, channel, canManage, onEditChannel, onC
         )}
       </header>
 
-      <div className="messages" ref={listRef} onScroll={handleScroll} aria-live="polite">
-        <div className="messages__inner">
-          {loading && !data && <LoadingBlock label="Cargando mensajes…" />}
-          {error && !data && <ErrorAlert error={error} />}
-          {error && data && <Alert type="error">Se perdió la conexión. Reintentando…</Alert>}
+      <div className="messages" ref={listRef} onScroll={handleScroll}>
+        {loading && !data && <MessageSkeleton />}
 
-          {data && messages.length === 0 && (
-            <EmptyState icon="chat" title={`Este es el comienzo de #${channel.name}`}>
-              Todavía no hay mensajes. ¡Escribí el primero!
-            </EmptyState>
-          )}
+        {error && !data && (
+          <div className="messages__error">
+            <ErrorAlert error={error} />
+            <Button variant="secondary" size="sm" onClick={() => reload()}>Reintentar</Button>
+          </div>
+        )}
 
-          {withLayoutHints(messages).map(({ message, newDay, grouped }) => (
-            <div key={message.id}>
-              {newDay && <div className="messages__day">{formatDay(message.createdAt)}</div>}
-              <MessageItem
-                message={message}
-                grouped={grouped}
-                isOwn={message.author?.id === user.id}
-                canModerate={canManage}
-                onEdit={handleEdit}
-                onDelete={() => setToDelete(message)}
-              />
-            </div>
-          ))}
-        </div>
+        {/* El log se monta con los mensajes ya adentro: el lector de pantalla
+            anuncia sólo los que llegan después, no el historial entero */}
+        {data && (
+          <div className="messages__log" role="log" aria-label={`Mensajes de #${channel.name}`}>
+            {messages.length < PAGE_SIZE && <ChannelIntro channel={channel} empty={messages.length === 0} />}
+
+            {groupByDay(messages).map(day => (
+              <section className="day" key={day.key} aria-label={day.label}>
+                <div className="messages__day"><span>{day.label}</span></div>
+                {day.items.map(({ message, grouped }) => (
+                  <MessageItem
+                    key={message.id}
+                    message={message}
+                    grouped={grouped}
+                    fresh={!knownIds.current?.has(message.id)}
+                    isOwn={message.author?.id === user.id}
+                    canModerate={canManage}
+                    onEdit={handleEdit}
+                    onDelete={() => setToDelete(message)}
+                  />
+                ))}
+              </section>
+            ))}
+          </div>
+        )}
       </div>
 
-      <Composer channelName={channel.name} onSend={handleSend} />
+      <div className="channel__foot">
+        {hasNew && (
+          <button type="button" className="jump-pill" onClick={jumpToLatest}>
+            <Icon name="arrowDown" /> Mensajes nuevos
+          </button>
+        )}
+        <div role="status" className="conn-status">
+          {reconnecting && (
+            <p className="conn-strip">
+              <span className="conn-strip__dot" aria-hidden="true" />
+              Se perdió la conexión. Reintentando… <span className="conn-strip__note">Lo que ya cargó sigue acá.</span>
+            </p>
+          )}
+        </div>
+        <Composer channelName={channel.name} onSend={handleSend} />
+      </div>
 
       {toDelete && (
         <ConfirmDialog

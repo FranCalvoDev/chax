@@ -3,12 +3,15 @@ import { Icon } from '../../components/Icon.jsx'
 import { Avatar, Button, ErrorAlert } from '../../components/ui.jsx'
 import { formatTime } from '../../utils/format.js'
 
-export function MessageItem ({ message, grouped, isOwn, canModerate, onEdit, onDelete }) {
+export function MessageItem ({ message, grouped, fresh = false, isOwn, canModerate, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(message.content)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  // Se fija al montar: el resaltado de "recién llegado" corre una sola vez
+  const [arrivedLive] = useState(fresh)
   const authorName = message.author?.name ?? 'Usuario eliminado'
+  const time = formatTime(message.createdAt)
 
   function startEditing () {
     setDraft(message.content)
@@ -35,22 +38,42 @@ export function MessageItem ({ message, grouped, isOwn, canModerate, onEdit, onD
   }
 
   function handleKeyDown (event) {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
       save()
     }
-    if (event.key === 'Escape') setEditing(false)
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      setEditing(false)
+    }
   }
+
+  const classes = [
+    'message',
+    grouped && 'message--grouped',
+    arrivedLive && 'message--fresh',
+    editing && 'message--editing'
+  ].filter(Boolean).join(' ')
 
   return (
     // tabIndex: en pantallas táctiles tocar el mensaje muestra sus acciones
-    <article className={`message${grouped ? ' message--grouped' : ''}`}aria-label={`Mensaje de ${authorName}`} tabIndex={isOwn || canModerate ? 0 : undefined}>
-      <div>{!grouped && <Avatar name={authorName} />}</div>
-      <div>
+    <article
+      className={classes}
+      aria-label={`${authorName}, ${time}`}
+      tabIndex={isOwn || canModerate ? 0 : undefined}
+    >
+      <div className="message__gutter">
+        {grouped
+          ? <time className="message__gutter-time" dateTime={message.createdAt}>{time}</time>
+          : <Avatar name={authorName} />}
+      </div>
+
+      <div className="message__body">
         {!grouped && (
           <div className="message__head">
             <span className="message__author">{authorName}</span>
-            <time className="message__time" dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+            {isOwn && <span className="message__you">vos</span>}
+            <time className="message__time" dateTime={message.createdAt}>{time}</time>
           </div>
         )}
 
@@ -68,6 +91,7 @@ export function MessageItem ({ message, grouped, isOwn, canModerate, onEdit, onD
               />
               <ErrorAlert error={error} />
               <div className="message__edit-actions">
+                <span className="message__edit-hint">Enter guarda · Esc cancela</span>
                 <Button variant="secondary" size="sm" onClick={() => setEditing(false)} disabled={saving}>Cancelar</Button>
                 <Button size="sm" onClick={save} loading={saving}>Guardar</Button>
               </div>
