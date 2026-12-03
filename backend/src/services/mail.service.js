@@ -3,6 +3,7 @@ import { hasRealMailer, mailFrom, mailTransporter } from '../config/mailer.js'
 import { HttpError } from '../utils/http-error.js'
 import {
   addedToWorkspaceTemplate,
+  emailAttachments,
   resetPasswordTemplate,
   verifyEmailTemplate
 } from '../utils/email-templates.js'
@@ -14,7 +15,7 @@ export const testOutbox = []
 
 async function send ({ to, subject, html, link }) {
   try {
-    await mailTransporter.sendMail({ from: mailFrom, to, subject, html })
+    await mailTransporter.sendMail({ from: mailFrom, to, subject, html, attachments: emailAttachments })
   } catch (error) {
     console.error('[mail] Error enviando correo:', error.message)
     throw new HttpError(502, 'No pudimos enviar el correo. Intentá de nuevo en unos minutos.', { code: 'MAIL_FAILED' })
