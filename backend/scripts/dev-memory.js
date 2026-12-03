@@ -5,8 +5,9 @@
  *   npm run dev:memory
  */
 import { MongoMemoryServer } from 'mongodb-memory-server'
+import { MONGO_VERSION } from '../src/config/mongo-version.js'
 
-const mongo = await MongoMemoryServer.create()
+const mongo = await MongoMemoryServer.create({ binary: { version: MONGO_VERSION } })
 
 process.env.MONGODB_URI = mongo.getUri()
 process.env.JWT_SECRET ||= 'secreto-solo-para-desarrollo-local-cambiar-en-produccion'

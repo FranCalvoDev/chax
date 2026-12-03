@@ -30,7 +30,7 @@ export function createApp () {
   })
 
   app.get('/', (_request, response) => {
-    response.json({ ok: true, message: 'Nexo API. Los endpoints están bajo /api' })
+    response.json({ ok: true, message: 'Chax API. Los endpoints están bajo /api' })
   })
   app.use('/api', apiRouter)
 

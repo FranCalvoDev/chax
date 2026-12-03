@@ -6,7 +6,7 @@ import { workspaceRouter } from './workspace.routes.js'
 export const apiRouter = Router()
 
 apiRouter.get('/health', (_request, response) => {
-  response.json({ ok: true, message: 'Nexo API funcionando', data: { time: new Date().toISOString() } })
+  response.json({ ok: true, message: 'Chax API funcionando', data: { time: new Date().toISOString() } })
 })
 
 apiRouter.use('/auth', authRouter)

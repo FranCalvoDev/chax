@@ -94,7 +94,7 @@ export default function WorkspaceSettingsPage () {
           <h2 className="section__title">Miembros ({members.length})</h2>
           <p className="section__subtitle">
             {canManage(myRole)
-              ? 'Sumá personas con el email con el que se registraron en Nexo.'
+              ? 'Sumá personas con el email con el que se registraron en Chax.'
               : 'Las personas que forman parte de este espacio de trabajo.'}
           </p>
 

@@ -1,12 +1,12 @@
 /**
- * Cliente HTTP único para hablar con la API de Nexo.
+ * Cliente HTTP único para hablar con la API de Chax.
  * - Agrega el token (Authorization: Bearer) automáticamente.
  * - Convierte cualquier error en ApiError con status, code y detalles por campo.
  * - Si la API responde 401 en una ruta autenticada avisa al AuthContext (sesión vencida).
  */
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
-const TOKEN_KEY = 'nexo.session'
+const TOKEN_KEY = 'chax.session'
 
 export class ApiError extends Error {
   constructor (message, { status = 0, code, details } = {}) {

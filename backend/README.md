@@ -1,17 +1,17 @@
-# Nexo API
+# Chax API
 
-API REST de **Nexo**, una app para que los equipos se organicen en **espacios de trabajo** con **canales** y **mensajes**.
+API REST de **Chax**, una app para que los equipos se organicen en **espacios de trabajo** con **canales** y **mensajes**.
 Está hecha con Node.js, Express 5 y MongoDB (Mongoose).
 
 - **Deploy:** `https://TU-BACKEND.vercel.app` _(completar)_
-- **Colección de Postman:** [`docs/nexo-api.postman_collection.json`](docs/nexo-api.postman_collection.json)
+- **Colección de Postman:** [`docs/chax-api.postman_collection.json`](docs/chax-api.postman_collection.json)
 
 ## Tecnologías
 
 | Uso | Herramienta |
 | --- | --- |
 | Servidor HTTP | Express 5 |
-| Base de datos | MongoDB Atlas + Mongoose |
+| Base de datos | MongoDB 7.0.48 (local o Atlas) + Mongoose |
 | Contraseñas | bcrypt (12 rondas) |
 | Autenticación | JSON Web Tokens (Bearer) con expiración |
 | Emails | Nodemailer (Gmail con contraseña de aplicación) |
@@ -75,7 +75,7 @@ Las relaciones usan `ObjectId` con `ref` y `populate` (por ejemplo, el autor de 
 
 ## Instalación local
 
-Requisitos: Node.js 20 o superior.
+Requisitos: Node.js 20 o superior y [MongoDB Community 7.0.48](https://www.mongodb.com/try/download/community) corriendo en `127.0.0.1:27017` (o una URI de Atlas).
 
 ```bash
 cd backend
@@ -84,21 +84,21 @@ cp .env.example .env    # completar los valores
 npm run dev             # http://localhost:3000
 ```
 
-**Para probar sin configurar nada**, `npm run dev:memory` levanta la API con un MongoDB temporal en memoria. Si no hay Gmail configurado, los links de verificación y de recuperación se muestran por consola.
+**Para probar sin instalar MongoDB**, `npm run dev:memory` levanta la API con un MongoDB 7.0.48 temporal en memoria. Si no hay Gmail configurado, los links de verificación y de recuperación se muestran por consola.
 
 ### Variables de entorno
 
 | Variable | Obligatoria | Descripción |
 | --- | --- | --- |
-| `MONGODB_URI` | Sí | URI de conexión de MongoDB Atlas |
-| `MONGODB_DB_NAME` | No (`nexo`) | Nombre de la base |
+| `MONGODB_URI` | Sí en producción | URI de conexión de MongoDB. En desarrollo, por defecto `mongodb://127.0.0.1:27017` (MongoDB 7.0.48 local) |
+| `MONGODB_DB_NAME` | No (`chax`) | Nombre de la base |
 | `JWT_SECRET` | Sí | Secreto para firmar los JWT (en producción, 32 caracteres como mínimo) |
 | `JWT_EXPIRES_IN` | No (`1d`) | Duración de la sesión |
 | `FRONTEND_URL` | Sí en producción | URL del frontend, se usa en los links de los mails |
 | `CORS_ORIGINS` | No (`FRONTEND_URL`) | Orígenes permitidos, separados por coma |
 | `GMAIL_USER` | Sí en producción | Cuenta de Gmail que envía los mails |
 | `GMAIL_APP_PASSWORD` | Sí en producción | [Contraseña de aplicación](https://myaccount.google.com/apppasswords) de esa cuenta |
-| `MAIL_FROM_NAME` | No (`Nexo`) | Nombre del remitente |
+| `MAIL_FROM_NAME` | No (`Chax`) | Nombre del remitente |
 | `PORT` | No (`3000`) | Puerto local |
 
 ### Tests
@@ -107,7 +107,7 @@ npm run dev             # http://localhost:3000
 npm test
 ```
 
-Son 25 tests de integración contra un MongoDB en memoria. Cubren registro, verificación, login, expiración del JWT, recuperación de contraseña, CORS, validación, permisos por rol, el CRUD de las cuatro entidades y el borrado en cascada.
+Son 25 tests de integración contra un MongoDB 7.0.48 en memoria (`mongodb-memory-server` descarga ese binario la primera vez). Cubren registro, verificación, login, expiración del JWT, recuperación de contraseña, CORS, validación, permisos por rol, el CRUD de las cuatro entidades y el borrado en cascada.
 
 ## Endpoints
 

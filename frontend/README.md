@@ -1,6 +1,6 @@
-# Nexo Web
+# Chax Web
 
-Cliente web de **Nexo**, hecho con React 19 + Vite + React Router. Consume la [API de Nexo](../backend/README.md).
+Cliente web de **Chax**, hecho con React 19 + Vite + React Router. Consume la [API de Chax](../backend/README.md).
 
 - **Deploy:** `https://TU-FRONTEND.vercel.app` _(completar)_
 

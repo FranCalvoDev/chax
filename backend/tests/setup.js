@@ -1,15 +1,16 @@
 import { MongoMemoryServer } from 'mongodb-memory-server'
+import { MONGO_VERSION } from '../src/config/mongo-version.js'
 
 /**
  * Levanta un MongoDB en memoria y configura el entorno de test ANTES de
  * importar la app (env.js lee las variables al cargarse).
  */
 export async function startTestEnvironment () {
-  const mongo = await MongoMemoryServer.create()
+  const mongo = await MongoMemoryServer.create({ binary: { version: MONGO_VERSION } })
 
   process.env.NODE_ENV = 'test'
   process.env.MONGODB_URI = mongo.getUri()
-  process.env.MONGODB_DB_NAME = 'nexo_test'
+  process.env.MONGODB_DB_NAME = 'chax_test'
   process.env.JWT_SECRET = 'test-secret-que-solo-existe-en-los-tests-0123456789'
   process.env.JWT_EXPIRES_IN = '1h'
   process.env.FRONTEND_URL = 'http://localhost:5173'

@@ -11,7 +11,7 @@ if (!process.env.VERCEL) {
     .catch(error => console.error('[db] No se pudo conectar a MongoDB:', error.message))
 
   app.listen(env.port, () => {
-    console.info(`[api] Nexo API escuchando en http://localhost:${env.port}`)
+    console.info(`[api] Chax API escuchando en http://localhost:${env.port}`)
   })
 }
 

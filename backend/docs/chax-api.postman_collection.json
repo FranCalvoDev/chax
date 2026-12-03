@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Nexo API",
-    "description": "Colección de la API de Nexo. Flujo sugerido: Register → copiar el token del link del mail en la variable verifyToken → Verify email → Login (guarda el token automáticamente) → el resto de las carpetas en orden. Las rutas protegidas usan Bearer {{token}} heredado de la colección.",
+    "name": "Chax API",
+    "description": "Colección de la API de Chax. Flujo sugerido: Register → copiar el token del link del mail en la variable verifyToken → Verify email → Login (guarda el token automáticamente) → el resto de las carpetas en orden. Las rutas protegidas usan Bearer {{token}} heredado de la colección.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

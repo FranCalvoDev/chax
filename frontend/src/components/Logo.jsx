@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-/** Isotipo de Nexo: dos nodos unidos (la idea de "conectar" al equipo) */
+/** Isotipo de Chax: dos nodos unidos (la idea de "conectar" al equipo) */
 export function LogoMark ({ className = 'logo__mark' }) {
   return (
     <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
@@ -14,9 +14,9 @@ export function LogoMark ({ className = 'logo__mark' }) {
 
 export function Logo ({ to = '/', inverse = false }) {
   return (
-    <Link to={to} className={`logo${inverse ? ' logo--inverse' : ''}`} aria-label="Nexo, ir al inicio">
+    <Link to={to} className={`logo${inverse ? ' logo--inverse' : ''}`} aria-label="Chax, ir al inicio">
       <LogoMark />
-      <span className="logo__text">Nexo</span>
+      <span className="logo__text">Chax</span>
     </Link>
   )
 }

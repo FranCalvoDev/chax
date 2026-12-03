@@ -15,7 +15,7 @@ export function AuthLayout ({ title, subtitle, children }) {
         <Logo to="/login" inverse />
         <div className="auth__pitch">
           <h2>Las conversaciones de tu equipo, en un solo lugar.</h2>
-          <p>Nexo reúne a tu equipo en espacios de trabajo con canales temáticos y mensajes ordenados.</p>
+          <p>Chax reúne a tu equipo en espacios de trabajo con canales temáticos y mensajes ordenados.</p>
         </div>
         <ul className="auth__features">
           {FEATURES.map(feature => (

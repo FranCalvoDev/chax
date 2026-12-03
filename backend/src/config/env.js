@@ -40,8 +40,8 @@ export const env = Object.freeze({
   isTest,
   port: Number(optional('PORT', '3000')),
 
-  mongoUri: required('MONGODB_URI'),
-  mongoDbName: optional('MONGODB_DB_NAME', 'nexo'),
+  mongoUri: isProduction ? required('MONGODB_URI') : optional('MONGODB_URI', 'mongodb://127.0.0.1:27017'),
+  mongoDbName: optional('MONGODB_DB_NAME', 'chax'),
 
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: optional('JWT_EXPIRES_IN', '1d'),
@@ -52,7 +52,7 @@ export const env = Object.freeze({
   mail: {
     user: isProduction ? required('GMAIL_USER') : optional('GMAIL_USER', ''),
     appPassword: isProduction ? required('GMAIL_APP_PASSWORD') : optional('GMAIL_APP_PASSWORD', ''),
-    fromName: optional('MAIL_FROM_NAME', 'Nexo')
+    fromName: optional('MAIL_FROM_NAME', 'Chax')
   }
 })
 

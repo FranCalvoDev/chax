@@ -1,8 +1,8 @@
 {
-  "name": "nexo-web",
+  "name": "chax-web",
   "private": true,
   "version": "1.0.0",
-  "description": "Cliente web de Nexo: espacios de trabajo, canales y mensajes para equipos",
+  "description": "Cliente web de Chax: espacios de trabajo, canales y mensajes para equipos",
   "type": "module",
   "scripts": {
     "dev": "vite",

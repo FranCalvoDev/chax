@@ -19,4 +19,4 @@ export const mailTransporter = hasRealMailer
 
 export const mailFrom = hasRealMailer
   ? `"${env.mail.fromName}" <${env.mail.user}>`
-  : `"${env.mail.fromName}" <no-reply@nexo.local>`
+  : `"${env.mail.fromName}" <no-reply@chax.local>`

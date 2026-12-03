@@ -1,7 +1,7 @@
 {
-  "name": "nexo-api",
+  "name": "chax-api",
   "version": "1.0.0",
-  "description": "API REST de Nexo: espacios de trabajo, canales y mensajes para equipos",
+  "description": "API REST de Chax: espacios de trabajo, canales y mensajes para equipos",
   "type": "module",
   "main": "src/server.js",
   "engines": {
@@ -14,6 +14,7 @@
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "license": "MIT",
+  "author": "franciscocalvo.dev",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",

@@ -1,5 +1,5 @@
 /**
- * Plantillas HTML de los correos de Nexo.
+ * Plantillas HTML de los correos de Chax.
  * Se usan tablas y estilos inline porque la mayoría de los clientes de correo
  * ignoran las hojas de estilo externas y las etiquetas <style>.
  */
@@ -27,7 +27,7 @@ function layout ({ title, intro, actionLabel, actionUrl, footnote }) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;">
           <tr><td align="center" style="padding-bottom:20px;">
             <span style="display:inline-block;width:36px;height:36px;line-height:36px;border-radius:10px;background:${BRAND};color:#fff;font-weight:700;font-size:20px;text-align:center;">N</span>
-            <span style="font-size:22px;font-weight:700;color:${INK};vertical-align:middle;margin-left:8px;">Nexo</span>
+            <span style="font-size:22px;font-weight:700;color:${INK};vertical-align:middle;margin-left:8px;">Chax</span>
           </td></tr>
           <tr><td style="background:#fff;border-radius:14px;padding:36px 28px;border:1px solid #E2E8F0;">
             <h1 style="margin:0 0 12px;font-size:21px;color:${INK};">${escapeHtml(title)}</h1>
@@ -51,7 +51,7 @@ function layout ({ title, intro, actionLabel, actionUrl, footnote }) {
 export function verifyEmailTemplate ({ name, url }) {
   return layout({
     title: `¡Hola, ${name}! Confirmá tu email`,
-    intro: 'Gracias por crear tu cuenta en Nexo. Para activarla necesitamos confirmar que este correo es tuyo.',
+    intro: 'Gracias por crear tu cuenta en Chax. Para activarla necesitamos confirmar que este correo es tuyo.',
     actionLabel: 'Confirmar mi email',
     actionUrl: url,
     footnote: 'El link vence en 24 horas. Si no creaste esta cuenta, ignorá este mensaje.'
@@ -71,9 +71,9 @@ export function resetPasswordTemplate ({ name, url }) {
 export function addedToWorkspaceTemplate ({ name, workspaceName, invitedBy, url }) {
   return layout({
     title: `Te sumaron a "${workspaceName}"`,
-    intro: `Hola ${escapeHtml(name)}, ${escapeHtml(invitedBy)} te agregó al espacio de trabajo <strong>${escapeHtml(workspaceName)}</strong> en Nexo.`,
+    intro: `Hola ${escapeHtml(name)}, ${escapeHtml(invitedBy)} te agregó al espacio de trabajo <strong>${escapeHtml(workspaceName)}</strong> en Chax.`,
     actionLabel: 'Abrir el espacio de trabajo',
     actionUrl: url,
-    footnote: 'Recibiste este correo porque tenés una cuenta en Nexo.'
+    footnote: 'Recibiste este correo porque tenés una cuenta en Chax.'
   })
 }

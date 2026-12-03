@@ -33,7 +33,7 @@ export const mailService = {
     const link = `${env.frontendUrl}/verify-email?token=${encodeURIComponent(token)}`
     return send({
       to: user.email,
-      subject: 'Confirmá tu email en Nexo',
+      subject: 'Confirmá tu email en Chax',
       html: verifyEmailTemplate({ name: user.name, url: link }),
       link
     })
@@ -43,7 +43,7 @@ export const mailService = {
     const link = `${env.frontendUrl}/reset-password?token=${encodeURIComponent(token)}`
     return send({
       to: user.email,
-      subject: 'Restablecé tu contraseña de Nexo',
+      subject: 'Restablecé tu contraseña de Chax',
       html: resetPasswordTemplate({ name: user.name, url: link }),
       link
     })
@@ -53,7 +53,7 @@ export const mailService = {
     const link = `${env.frontendUrl}/workspaces/${workspace._id}`
     return send({
       to: user.email,
-      subject: `Te sumaron a ${workspace.name} en Nexo`,
+      subject: `Te sumaron a ${workspace.name} en Chax`,
       html: addedToWorkspaceTemplate({
         name: user.name,
         workspaceName: workspace.name,

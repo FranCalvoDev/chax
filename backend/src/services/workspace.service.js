@@ -39,7 +39,7 @@ export const workspaceService = {
       await membershipRepository.create({ user: user._id, workspace: workspace._id, role: ROLES.OWNER })
       await channelRepository.create({ ...DEFAULT_CHANNEL, workspace: workspace._id, createdBy: user._id })
     } catch (error) {
-      // Sin transacciones (Atlas free tier las permite, pero no un Mongo standalone) deshacemos a mano
+      // Sin transacciones (un Mongo standalone local no las permite) deshacemos a mano
       await Promise.allSettled([
         membershipRepository.deleteByWorkspace(workspace._id),
         channelRepository.deleteByWorkspace(workspace._id),

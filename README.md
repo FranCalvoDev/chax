@@ -1,6 +1,6 @@
-# Nexo
+# Chax
 
-**Nexo** es una aplicación web full-stack para que los equipos organicen sus conversaciones. Cada **espacio de trabajo** tiene **canales** temáticos, **mensajes** y **miembros** con roles (owner, admin y miembro).
+**Chax** es una aplicación web full-stack para que los equipos organicen sus conversaciones. Cada **espacio de trabajo** tiene **canales** temáticos, **mensajes** y **miembros** con roles (owner, admin y miembro).
 
 | | Tecnología | Deploy |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | [Frontend](frontend/README.md) | React 19 · Vite · React Router | `https://TU-FRONTEND.vercel.app` _(completar)_ |
 
 - Documentación de los endpoints: [backend/README.md](backend/README.md#endpoints)
-- Colección de Postman: [backend/docs/nexo-api.postman_collection.json](backend/docs/nexo-api.postman_collection.json)
+- Colección de Postman: [backend/docs/chax-api.postman_collection.json](backend/docs/chax-api.postman_collection.json)
 
 ## Funcionalidades
 
@@ -26,7 +26,7 @@
 cd backend
 npm install
 cp .env.example .env     # completar MONGODB_URI, JWT_SECRET y Gmail
-npm run dev              # o: npm run dev:memory (sin Atlas, con base temporal)
+npm run dev              # o: npm run dev:memory (sin instalar MongoDB, con base temporal)
 
 # Terminal 2: Web
 cd frontend
@@ -40,7 +40,7 @@ Para correr los tests del backend: `cd backend && npm test`.
 ## Estructura del repositorio
 
 ```
-nexo/
+chax/
 ├── backend/    API REST (routes → controllers → services → repositories)
 └── frontend/   SPA en React
 ```
