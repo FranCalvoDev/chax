@@ -1,105 +1,104 @@
 # Chax API
 
-API REST de **Chax**, una app para que los equipos se organicen en **espacios de trabajo** con **canales** y **mensajes**.
-Está hecha con Node.js, Express 5 y MongoDB (Mongoose).
+Esta es la API de **Chax**, la app de mensajería por canales que hice como trabajo integrador. Está hecha con Node.js, Express 5 y MongoDB (Mongoose).
 
-- **Deploy:** [https://chax-api.vercel.app](https://chax-api.vercel.app) (probar con [`/api/health`](https://chax-api.vercel.app/api/health))
-- **Frontend:** [https://chax-cxcw.vercel.app](https://chax-cxcw.vercel.app)
-- **Colección de Postman:** [`docs/chax-api.postman_collection.json`](docs/chax-api.postman_collection.json). Importarla en Postman; la variable `baseUrl` apunta a la API desplegada (para probar en local, cambiarla a `http://localhost:3000`).
+- **API desplegada:** [chax-api.vercel.app](https://chax-api.vercel.app). Para ver que está viva: [`/api/health`](https://chax-api.vercel.app/api/health)
+- **Frontend:** [chax-cxcw.vercel.app](https://chax-cxcw.vercel.app) ([README](../frontend/README.md))
+- **Postman:** [`docs/chax-api.postman_collection.json`](docs/chax-api.postman_collection.json). Ver [cómo usarla](#postman)
 
-## Tecnologías
+## Qué usé
 
-| Uso | Herramienta |
+| Para qué | Qué |
 | --- | --- |
-| Servidor HTTP | Express 5 |
-| Base de datos | MongoDB 7.0.48 (local o Atlas) + Mongoose |
+| Servidor | Express 5 |
+| Base de datos | MongoDB 7 + Mongoose (local o Atlas) |
 | Contraseñas | bcrypt (12 rondas) |
-| Autenticación | JSON Web Tokens (Bearer) con expiración |
-| Emails | Nodemailer (Gmail con contraseña de aplicación) |
+| Sesión | JWT por header `Authorization: Bearer <token>`, con vencimiento |
+| Mails | Nodemailer con Gmail (contraseña de aplicación) |
 | Configuración | dotenv |
 | Tests | `node:test` + Supertest + mongodb-memory-server |
 
-## Arquitectura
+## Cómo está organizado
 
-El código está organizado en capas. Cada una tiene una única responsabilidad:
+Separé el código en capas y cada una hace una sola cosa:
 
 ```
 src/
-├── routes/         Define URL + método y encadena los middlewares de cada endpoint
-├── controllers/    Lee la request, llama al service y arma la response (sólo HTTP)
-├── services/       Lógica de negocio: reglas, permisos por rol, tokens, envío de mails
-├── repositories/   Único acceso a la base de datos (consultas Mongoose)
-├── models/         Esquemas de Mongoose: User, Workspace, Membership, Channel, Message
-├── middlewares/    CORS, validación de input, auth JWT, acceso a workspace, errores
+├── routes/         URL + método de cada endpoint y qué middlewares pasa
+├── controllers/    Leen la request, llaman al service y arman la respuesta
+├── services/       La lógica: reglas, permisos por rol, tokens y mails
+├── repositories/   Lo único que habla con la base de datos
+├── models/         Esquemas de Mongoose
+├── middlewares/    CORS, validación, auth JWT, acceso al espacio y errores
 ├── validation/     Reglas de validación de cada endpoint
-├── config/         Variables de entorno, conexión a MongoDB y transporte de mails
-├── utils/          Errores HTTP, JWT, bcrypt, serializadores y plantillas de email
+├── config/         Variables de entorno, conexión a MongoDB y mailer
+├── utils/          Errores HTTP, JWT, bcrypt y plantillas de los mails
 ├── app.js          Arma la app de Express
 └── server.js       Punto de entrada (local y Vercel)
 ```
 
-Flujo de una request: `route → middlewares (auth, validate, permisos) → controller → service → repository → MongoDB`.
+Una request recorre: `route → middlewares → controller → service → repository → MongoDB`.
 
-### Modelo de datos
+### Datos
 
 ```
 User ──< Membership >── Workspace ──< Channel ──< Message
-                (rol)                                  └── author → User
+            (rol)                                    └── author → User
 ```
 
-- **Workspace** (entidad principal): `name`, `description`, `owner → User`.
-- **Channel** (entidad relacionada): `name` (único por workspace), `description`, `workspace → Workspace`, `createdBy → User`.
-- **Membership**: une `User` y `Workspace` con un `role` (`owner` | `admin` | `member`).
-- **Message**: `content`, `channel → Channel`, `author → User`, `edited`.
+- **Workspace** (entidad principal): nombre, descripción y owner.
+- **Channel** (entidad relacionada): nombre (no se repite dentro del mismo espacio), descripción, a qué espacio pertenece y quién lo creó.
+- **Membership**: une a un usuario con un espacio y guarda su rol (`owner`, `admin` o `member`).
+- **Message**: texto, canal, autor y si fue editado.
 
-Las relaciones usan `ObjectId` con `ref` y `populate` (por ejemplo, el autor de cada mensaje o el usuario de cada miembro).
+Las relaciones son `ObjectId` con `ref`, y uso `populate` para traer, por ejemplo, el autor de cada mensaje. Si borro un espacio, se borran también sus canales, mensajes y membresías.
 
 ### Middlewares
 
 | Middleware | Archivo | Qué hace |
 | --- | --- | --- |
-| CORS | `middlewares/cors.js` | Lista blanca de orígenes (`CORS_ORIGINS`) |
-| Validación de input | `middlewares/validate.js` | Valida y normaliza body, params y query. Descarta campos no declarados (evita inyección de operadores como `$gt`). Responde 400 con el error de cada campo |
-| Autenticación JWT | `middlewares/require-auth.js` | Exige `Authorization: Bearer <token>` y verifica firma, expiración, propósito y que el usuario siga activo |
-| Acceso a workspace | `middlewares/workspace-access.js` | Verifica membresía y rol (`loadWorkspace('owner', 'admin')`) |
-| Errores centralizados | `middlewares/error-handler.js` | Todas las respuestas de error tienen el formato `{ ok: false, message, code?, details? }` |
+| CORS | `middlewares/cors.js` | Sólo acepta pedidos de los orígenes de `CORS_ORIGINS` |
+| Validación | `middlewares/validate.js` | Valida body, params y query, y descarta campos de más (así nadie puede mandar cosas como `{ "$gt": "" }`). Si algo está mal, responde 400 con el error de cada campo |
+| Auth JWT | `middlewares/require-auth.js` | Pide el token, revisa firma, vencimiento y que el usuario siga existiendo |
+| Acceso al espacio | `middlewares/workspace-access.js` | Revisa que seas miembro y que tu rol alcance |
+| Errores | `middlewares/error-handler.js` | Todos los errores salen con el mismo formato: `{ ok: false, message, code?, details? }` |
 
 ### Seguridad
 
-- Contraseñas hasheadas con **bcrypt**: el hash nunca sale de la API (`select: false`).
-- JWT con **expiración** y un campo `purpose`: un token de verificación no sirve como sesión, y al revés tampoco.
-- **Verificación de email obligatoria** antes del primer login.
-- Restablecer la contraseña invalida el link usado y **cierra todas las sesiones abiertas** (`tokenVersion`).
-- Las respuestas de "reenviar verificación" y "olvidé mi contraseña" son iguales exista o no la cuenta, para que no se pueda averiguar qué emails están registrados.
-- Mismo mensaje de error si el email no existe o si la contraseña es incorrecta.
-- Límite de 100 kB en el body y cabeceras `nosniff`, `X-Frame-Options` y `Referrer-Policy`.
+- Las contraseñas se guardan con bcrypt y el hash nunca sale en una respuesta.
+- Los JWT vencen y tienen un "propósito": el token del mail de verificación no sirve para iniciar sesión, y al revés tampoco.
+- No se puede iniciar sesión sin confirmar el email.
+- Al cambiar la contraseña con el link de recuperación, el link deja de servir y se cierran todas las sesiones abiertas.
+- "Reenviar verificación" y "Olvidé mi contraseña" responden lo mismo exista o no la cuenta, para que nadie pueda averiguar qué emails están registrados.
+- El login da el mismo error si el email no existe o si la contraseña está mal.
+- Límite de 100 kB por request y cabeceras de seguridad (`nosniff`, `X-Frame-Options`, `Referrer-Policy`).
 
-## Instalación local
+## Cómo correrla
 
-Requisitos: Node.js 20 o superior y [MongoDB Community 7.0.48](https://www.mongodb.com/try/download/community) corriendo en `127.0.0.1:27017` (o una URI de Atlas).
+Necesitás Node.js 20 o superior.
 
 ```bash
 cd backend
 npm install
-cp .env.example .env    # completar los valores
+cp .env.example .env    # completá los valores (ver tabla de abajo)
 npm run dev             # http://localhost:3000
 ```
 
-**Para probar sin instalar MongoDB**, `npm run dev:memory` levanta la API con un MongoDB 7.0.48 temporal en memoria. Si no hay Gmail configurado, los links de verificación y de recuperación se muestran por consola.
+**Sin instalar MongoDB:** `npm run dev:memory` levanta la API con una base temporal en memoria (se borra al cortarla). Si no configurás Gmail, los mails no se envían y el link de verificación o de recuperación aparece en la consola.
 
 ### Variables de entorno
 
-| Variable | Obligatoria | Descripción |
+| Variable | ¿Obligatoria? | Para qué |
 | --- | --- | --- |
-| `MONGODB_URI` | Sí en producción | URI de conexión de MongoDB. En desarrollo, por defecto `mongodb://127.0.0.1:27017` (MongoDB 7.0.48 local) |
+| `MONGODB_URI` | En producción | Conexión a MongoDB. En local usa `mongodb://127.0.0.1:27017` |
 | `MONGODB_DB_NAME` | No (`chax`) | Nombre de la base |
-| `JWT_SECRET` | Sí | Secreto para firmar los JWT (en producción, 32 caracteres como mínimo) |
-| `JWT_EXPIRES_IN` | No (`1d`) | Duración de la sesión |
-| `FRONTEND_URL` | Sí en producción | URL del frontend, se usa en los links de los mails |
-| `CORS_ORIGINS` | No (`FRONTEND_URL`) | Orígenes permitidos, separados por coma |
-| `GMAIL_USER` | Sí en producción | Cuenta de Gmail que envía los mails |
-| `GMAIL_APP_PASSWORD` | Sí en producción | [Contraseña de aplicación](https://myaccount.google.com/apppasswords) de esa cuenta |
-| `MAIL_FROM_NAME` | No (`Chax`) | Nombre del remitente |
+| `JWT_SECRET` | Sí | Clave para firmar los tokens (en producción, 32 caracteres o más) |
+| `JWT_EXPIRES_IN` | No (`1d`) | Cuánto dura la sesión |
+| `FRONTEND_URL` | En producción | URL del frontend, para armar los links de los mails |
+| `CORS_ORIGINS` | No (usa `FRONTEND_URL`) | Orígenes permitidos, separados por coma |
+| `GMAIL_USER` | En producción | Cuenta de Gmail que manda los mails |
+| `GMAIL_APP_PASSWORD` | En producción | [Contraseña de aplicación](https://myaccount.google.com/apppasswords) de esa cuenta |
+| `MAIL_FROM_NAME` | No (`Chax`) | Nombre que aparece como remitente |
 | `PORT` | No (`3000`) | Puerto local |
 
 ### Tests
@@ -108,94 +107,114 @@ npm run dev             # http://localhost:3000
 npm test
 ```
 
-Son 25 tests de integración contra un MongoDB 7.0.48 en memoria (`mongodb-memory-server` descarga ese binario la primera vez). Cubren registro, verificación, login, expiración del JWT, recuperación de contraseña, CORS, validación, permisos por rol, el CRUD de las cuatro entidades y el borrado en cascada.
+Son 25 tests que corren contra una base MongoDB en memoria, así que no tocan datos reales. Prueban:
+- registro, verificación de email, login y vencimiento del token;
+- recuperación de contraseña;
+- CORS, validación e intentos de inyección;
+- permisos por rol;
+- el CRUD de espacios, canales, miembros y mensajes;
+- el borrado en cascada.
 
 ## Endpoints
 
-Base URL: `/api`. 🔒 = requiere `Authorization: Bearer <token>`.
+Todas las rutas empiezan con `/api`. Las de `/users` y `/workspaces` necesitan el header `Authorization: Bearer <token>` (el token sale del login).
 
-Todas las respuestas tienen el formato `{ ok, message?, data? }`. Las de error son `{ ok: false, message, code?, details? }`.
+Las respuestas tienen la forma `{ ok, message?, data? }`, y los errores `{ ok: false, message, code?, details? }`.
 
-### Auth
+### Cuenta
 
-| Método | Ruta | Body / Query | Descripción |
+| Método | Ruta | Body / Query | Qué hace |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | `{ name, email, password }` | Crea la cuenta y envía el mail de verificación. **201** |
-| GET | `/auth/verify-email` | `?token=` | Verifica el email con el token del mail |
-| POST | `/auth/resend-verification` | `{ email }` | Reenvía el mail de verificación |
-| POST | `/auth/login` | `{ email, password }` | Devuelve `{ token, user }`. **401** si las credenciales son inválidas, **403** si el email no está verificado |
-| POST | `/auth/forgot-password` | `{ email }` | Envía el link para restablecer la contraseña |
+| GET | `/health` | | Responde si la API está viva |
+| POST | `/auth/register` | `{ name, email, password }` | Crea la cuenta y manda el mail de verificación. **201** |
+| GET | `/auth/verify-email` | `?token=` | Confirma el email con el token del link del mail |
+| POST | `/auth/resend-verification` | `{ email }` | Vuelve a mandar el mail de verificación |
+| POST | `/auth/login` | `{ email, password }` | Devuelve `{ token, user }`. **401** si los datos están mal, **403** si falta confirmar el email |
+| POST | `/auth/forgot-password` | `{ email }` | Manda el link para cambiar la contraseña |
 | POST | `/auth/reset-password` | `{ token, password }` | Cambia la contraseña |
 
-### Usuario
+### Mi usuario
 
-| Método | Ruta | Body | Descripción |
+| Método | Ruta | Body | Qué hace |
 | --- | --- | --- | --- |
-| GET 🔒 | `/users/me` | | Datos del usuario autenticado |
-| PUT 🔒 | `/users/me` | `{ name }` | Actualiza el nombre |
+| GET | `/users/me` | | Mis datos |
+| PUT | `/users/me` | `{ name }` | Cambia mi nombre |
 
-### Workspaces (entidad principal)
+### Espacios de trabajo (entidad principal)
 
-| Método | Ruta | Rol | Body | Descripción |
+| Método | Ruta | Quién puede | Body | Qué hace |
 | --- | --- | --- | --- | --- |
-| GET 🔒 | `/workspaces` | | | Mis workspaces, con rol, cantidad de miembros y de canales |
-| POST 🔒 | `/workspaces` | | `{ name, description? }` | Crea el workspace, la membresía owner y el canal `#general`. **201** |
-| GET 🔒 | `/workspaces/:workspaceId` | miembro | | Detalle |
-| PUT 🔒 | `/workspaces/:workspaceId` | owner, admin | `{ name?, description? }` | Edita |
-| DELETE 🔒 | `/workspaces/:workspaceId` | owner | | Elimina en cascada canales, mensajes y membresías |
+| GET | `/workspaces` | | | Mis espacios, con mi rol y la cantidad de miembros y canales |
+| POST | `/workspaces` | | `{ name, description? }` | Crea el espacio (quedo como owner) con el canal `#general`. **201** |
+| GET | `/workspaces/:workspaceId` | miembros | | Detalle |
+| PUT | `/workspaces/:workspaceId` | owner, admin | `{ name?, description? }` | Edita |
+| DELETE | `/workspaces/:workspaceId` | owner | | Lo borra junto con sus canales, mensajes y miembros |
 
 ### Miembros
 
-| Método | Ruta | Rol | Body | Descripción |
+| Método | Ruta | Quién puede | Body | Qué hace |
 | --- | --- | --- | --- | --- |
-| GET 🔒 | `/workspaces/:workspaceId/members` | miembro | | Lista los miembros (con `populate` del usuario) |
-| POST 🔒 | `/workspaces/:workspaceId/members` | owner, admin | `{ email, role? }` | Agrega un usuario registrado y le avisa por mail. **201**, **409** si ya es miembro |
-| PUT 🔒 | `/workspaces/:workspaceId/members/:memberId` | owner | `{ role }` | Cambia el rol (`admin` / `member`) |
-| DELETE 🔒 | `/workspaces/:workspaceId/members/:memberId` | ver nota | | Quita a un miembro, o sale del workspace si es uno mismo |
+| GET | `/workspaces/:workspaceId/members` | miembros | | Lista los miembros con sus datos |
+| POST | `/workspaces/:workspaceId/members` | owner, admin | `{ email, role? }` | Suma a alguien que ya tiene cuenta y le avisa por mail. **201**, o **409** si ya estaba |
+| PUT | `/workspaces/:workspaceId/members/:memberId` | owner | `{ role }` | Cambia el rol (`admin` o `member`) |
+| DELETE | `/workspaces/:workspaceId/members/:memberId` | ver abajo | | Quita a alguien, o me saca a mí del espacio |
 
-> owner puede quitar a cualquiera; admin sólo a miembros con rol `member`; cualquiera puede salir, excepto el owner.
+El owner puede quitar a cualquiera; un admin, sólo a quienes tienen rol `member`. Cualquiera puede irse, menos el owner.
 
 ### Canales (entidad relacionada)
 
-| Método | Ruta | Rol | Body | Descripción |
+| Método | Ruta | Quién puede | Body | Qué hace |
 | --- | --- | --- | --- | --- |
-| GET 🔒 | `/workspaces/:workspaceId/channels` | miembro | | Lista los canales |
-| POST 🔒 | `/workspaces/:workspaceId/channels` | owner, admin | `{ name, description? }` | Crea un canal. **201**, **409** si el nombre ya existe |
-| GET 🔒 | `/workspaces/:workspaceId/channels/:channelId` | miembro | | Detalle |
-| PUT 🔒 | `/workspaces/:workspaceId/channels/:channelId` | owner, admin | `{ name?, description? }` | Edita |
-| DELETE 🔒 | `/workspaces/:workspaceId/channels/:channelId` | owner, admin | | Elimina el canal y sus mensajes |
+| GET | `/workspaces/:workspaceId/channels` | miembros | | Lista los canales |
+| POST | `/workspaces/:workspaceId/channels` | owner, admin | `{ name, description? }` | Crea un canal. **201**, o **409** si el nombre ya existe |
+| GET | `/workspaces/:workspaceId/channels/:channelId` | miembros | | Detalle |
+| PUT | `/workspaces/:workspaceId/channels/:channelId` | owner, admin | `{ name?, description? }` | Edita |
+| DELETE | `/workspaces/:workspaceId/channels/:channelId` | owner, admin | | Borra el canal y sus mensajes |
 
 ### Mensajes
 
-| Método | Ruta | Permiso | Body / Query | Descripción |
+Ruta base: `/workspaces/:workspaceId/channels/:channelId/messages`
+
+| Método | Ruta | Quién puede | Body / Query | Qué hace |
 | --- | --- | --- | --- | --- |
-| GET 🔒 | `.../channels/:channelId/messages` | miembro | `?limit=1-100&before=ISO` | Mensajes en orden cronológico |
-| POST 🔒 | `.../channels/:channelId/messages` | miembro | `{ content }` | Envía un mensaje. **201** |
-| PUT 🔒 | `.../messages/:messageId` | autor | `{ content }` | Edita (queda `edited: true`) |
-| DELETE 🔒 | `.../messages/:messageId` | autor, owner, admin | | Elimina |
+| GET | `/` | miembros | `?limit=1-100&before=<fecha ISO>` | Mensajes en orden, del más viejo al más nuevo |
+| POST | `/` | miembros | `{ content }` | Manda un mensaje. **201** |
+| PUT | `/:messageId` | el autor | `{ content }` | Edita (queda marcado como editado) |
+| DELETE | `/:messageId` | el autor, owner o admin | | Borra |
 
 ### Códigos de error
 
 | Código | Cuándo |
 | --- | --- |
-| 400 | Datos inválidos (`details` lista los errores de cada campo), JSON mal formado, id inválido, token de mail inválido o vencido |
-| 401 | Falta el token de sesión, o es inválido o está vencido |
-| 403 | Email sin verificar, el usuario no es miembro o su rol no alcanza, origen bloqueado por CORS |
-| 404 | El recurso o la ruta no existen |
-| 409 | Email ya registrado, miembro duplicado, nombre de canal repetido |
-| 502 | Falló el envío del mail |
+| 400 | Datos inválidos (en `details` va el error de cada campo), JSON mal armado, id inválido, link de mail vencido o inválido |
+| 401 | Falta el token, o es inválido o está vencido |
+| 403 | Email sin confirmar, no sos miembro, tu rol no alcanza, o el origen no está permitido por CORS |
+| 404 | No existe el recurso o la ruta |
+| 409 | Email ya registrado, miembro repetido o nombre de canal repetido |
+| 502 | No se pudo mandar el mail |
 | 500 | Error inesperado |
 
-## Deploy en Vercel
+## Postman
 
-1. Importar el repositorio en Vercel con **Root Directory = `backend`** y el preset **Express**. `vercel.json` ya está configurado.
-2. Cargar las variables de entorno de la tabla de arriba, con `NODE_ENV=production`, `FRONTEND_URL=https://chax-cxcw.vercel.app` y `CORS_ORIGINS=https://chax-cxcw.vercel.app`.
-3. En MongoDB Atlas, permitir el acceso desde cualquier IP (`0.0.0.0/0`), porque Vercel no tiene IPs fijas.
-4. Probar con `GET https://chax-api.vercel.app/api/health`.
+1. Importá [`docs/chax-api.postman_collection.json`](docs/chax-api.postman_collection.json).
+2. En las variables de la colección, `baseUrl` apunta a la API desplegada. Para probar en local, cambiala a `http://localhost:3000`. Poné tu email en `email`.
+3. Corré **Register**, abrí el mail y copiá el token del link (lo que va después de `?token=`) en la variable `verifyToken`. Después corré **Verify email** y **Login**: el login guarda el token solo y los demás requests ya lo usan.
+4. Los requests de crear guardan solos los ids (`workspaceId`, `channelId`, etc.) para los siguientes.
+5. Para **Agregar miembro**, `memberEmail` tiene que ser de otra cuenta ya registrada.
 
-Cada cambio de variables de entorno requiere un **Redeploy** para aplicarse.
+Si usás el Collection Runner, dejá los **DELETE** para el final (primero mensajes, después canal, miembro y espacio). Si borrás el espacio antes, los requests que siguen no tienen sobre qué trabajar.
 
-## Autoría y licencia
+## Deploy (Vercel)
 
-Desarrollado por **franciscocalvo.dev** ([@FranCalvoDev](https://github.com/FranCalvoDev)) como trabajo integrador final.
+1. Importé el repo en Vercel con **Root Directory = `backend`** y el preset **Express**. El `vercel.json` ya está listo.
+2. Cargué las variables de entorno de la tabla, con `NODE_ENV=production`, `FRONTEND_URL=https://chax-cxcw.vercel.app` y `CORS_ORIGINS=https://chax-cxcw.vercel.app`.
+3. En MongoDB Atlas habilité el acceso desde cualquier IP (`0.0.0.0/0`), porque Vercel no tiene IPs fijas.
+4. Lo probé con `GET https://chax-api.vercel.app/api/health`.
+
+Ojo: después de cambiar variables de entorno en Vercel hay que hacer **Redeploy** para que se apliquen.
+
+## Autor
+
+**franciscocalvo.dev** · [@FranCalvoDev](https://github.com/FranCalvoDev)
+
 Licencia [MIT](../LICENSE) © 2026 franciscocalvo.dev.

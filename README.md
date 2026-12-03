@@ -1,51 +1,65 @@
 # Chax
 
-**Chax** es una aplicación web full-stack para que los equipos organicen sus conversaciones. Cada **espacio de trabajo** tiene **canales** temáticos, **mensajes** y **miembros** con roles (owner, admin y miembro).
+Chax es una app web para que un equipo ordene sus conversaciones. Cada equipo tiene su **espacio de trabajo**, y adentro hay **canales** por tema (`#general`, `#diseño`, `#soporte`…) donde se escriben **mensajes**. Cada persona tiene un rol: owner, admin o miembro.
 
-| | Tecnología | Deploy |
-| --- | --- | --- |
-| [Backend](backend/README.md) | Node.js · Express 5 · MongoDB · JWT · bcrypt · Nodemailer | [https://chax-api.vercel.app](https://chax-api.vercel.app) |
-| [Frontend](frontend/README.md) | React 19 · Vite · React Router | [https://chax-cxcw.vercel.app](https://chax-cxcw.vercel.app) |
+La hice como trabajo integrador final: frontend en React, backend en Express y MongoDB.
 
-- Documentación de los endpoints: [backend/README.md](backend/README.md#endpoints)
+**Probala acá:** [chax-cxcw.vercel.app](https://chax-cxcw.vercel.app)
+
+| Parte | Qué usa | Deploy | Documentación |
+| --- | --- | --- | --- |
+| Backend (API) | Node.js, Express 5, MongoDB, JWT, bcrypt, Nodemailer | [chax-api.vercel.app](https://chax-api.vercel.app/api/health) | [backend/README.md](backend/README.md) |
+| Frontend (web) | React 19, Vite, React Router | [chax-cxcw.vercel.app](https://chax-cxcw.vercel.app) | [frontend/README.md](frontend/README.md) |
+
+- Endpoints: [backend/README.md#endpoints](backend/README.md#endpoints)
 - Colección de Postman: [backend/docs/chax-api.postman_collection.json](backend/docs/chax-api.postman_collection.json)
 
-## Funcionalidades
+## Qué se puede hacer
 
-- Registro con **verificación por email**, login con **JWT con expiración** y recuperación de contraseña.
-- **CRUD completo de espacios de trabajo** (entidad principal).
-- **CRUD completo de canales** (entidad relacionada: `Channel.workspace → Workspace`, con `populate`).
-- Mensajes con edición y moderación, y miembros con permisos por rol.
-- Rutas sensibles protegidas por JWT, además de permisos por rol dentro de cada espacio.
-- UI responsive de 320px a 2000px.
+- Crear una cuenta, confirmar el email con el link que llega por correo, iniciar sesión y recuperar la contraseña.
+- Crear, ver, editar y borrar **espacios de trabajo** (la entidad principal).
+- Crear, ver, editar y borrar **canales** dentro de cada espacio (la entidad relacionada).
+- Escribir mensajes, editar los propios y borrar mensajes (los owner y admin pueden moderar).
+- Sumar personas por email, cambiarles el rol, quitarlas o salir de un espacio.
+- Usarla desde el celular o la compu (de 320px a 2000px), en modo claro u oscuro.
 
-## Cómo levantarlo en local
+## Cómo la levanto en mi compu
+
+Necesitás Node.js 20 o superior. No hace falta instalar MongoDB: `npm run dev:memory` levanta la API con una base temporal.
 
 ```bash
 # Terminal 1: API
 cd backend
 npm install
-cp .env.example .env     # completar MONGODB_URI, JWT_SECRET y Gmail
-npm run dev              # o: npm run dev:memory (sin instalar MongoDB, con base temporal)
+cp .env.example .env
+npm run dev:memory        # o npm run dev si tenés MongoDB o Atlas configurado
 
-# Terminal 2: Web
+# Terminal 2: web
 cd frontend
 npm install
 cp .env.example .env
-npm run dev              # http://localhost:5173
+npm run dev               # http://localhost:5173
 ```
 
-Para correr los tests del backend: `cd backend && npm test`.
+Sin Gmail configurado, los mails no se envían: el link de verificación aparece en la consola de la API para copiarlo y seguir.
 
-## Estructura del repositorio
+## Tests
+
+```bash
+cd backend && npm test     # 25 tests de la API contra una base en memoria
+cd frontend && npm test    # 37 tests de componentes, hooks y utilidades
+```
+
+## Estructura del repo
 
 ```
 chax/
-├── backend/    API REST (routes → controllers → services → repositories)
-└── frontend/   SPA en React
+├── backend/    API REST en capas: routes → controllers → services → repositories
+└── frontend/   Aplicación en React
 ```
 
-## Autoría y licencia
+## Autor
 
-Desarrollado por **franciscocalvo.dev** ([@FranCalvoDev](https://github.com/FranCalvoDev)) como trabajo integrador final.
+**franciscocalvo.dev** · [@FranCalvoDev](https://github.com/FranCalvoDev)
+
 Licencia [MIT](LICENSE) © 2026 franciscocalvo.dev.

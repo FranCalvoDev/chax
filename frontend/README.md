@@ -1,52 +1,70 @@
 # Chax Web
 
-Cliente web de **Chax**, hecho con React 19 + Vite + React Router. Consume la [API de Chax](../backend/README.md).
+Este es el frontend de **Chax**, hecho con React 19, Vite y React Router. Toda la información sale de la [API de Chax](../backend/README.md).
 
-- **Deploy:** [https://chax-cxcw.vercel.app](https://chax-cxcw.vercel.app)
-- **API:** [https://chax-api.vercel.app](https://chax-api.vercel.app) ([documentación de endpoints](../backend/README.md#endpoints))
+- **Web desplegada:** [chax-cxcw.vercel.app](https://chax-cxcw.vercel.app)
+- **API:** [chax-api.vercel.app](https://chax-api.vercel.app) ([endpoints](../backend/README.md#endpoints))
 
-## Funcionalidades
+## Qué tiene
 
-- **Cuenta:** registro, verificación por email, reenvío de verificación, login, recuperación de contraseña y edición del perfil.
-- **Espacios de trabajo** (entidad principal): listado, detalle, crear, editar y eliminar.
-- **Canales** (entidad relacionada): listado en la barra lateral, crear, editar y eliminar.
-- **Mensajes:** enviar, editar los propios, eliminar (o moderar, si sos owner o admin), con actualización automática cada 4 segundos.
-- **Miembros:** sumar personas por email, cambiar roles, quitar miembros o salir del espacio.
-- Las rutas privadas están protegidas: la sesión se valida contra la API y se cierra sola cuando vence el JWT o la API responde 401.
-- Diseño responsive de 320px a 2000px: en pantallas chicas, la barra lateral se abre como un panel deslizable.
-- Accesibilidad: formularios con labels y errores asociados a cada campo, modales que se cierran con Escape y manejan el foco, y textos alternativos para lectores de pantalla.
+- **Cuenta:** registro, confirmación del email, reenvío del mail, login, recuperación de contraseña y edición del perfil.
+- **Espacios de trabajo** (entidad principal): listado, detalle, crear, editar y borrar.
+- **Canales** (entidad relacionada): listado en la barra lateral, crear, editar y borrar.
+- **Mensajes:**
+  - mandar, editar los propios y borrar (owner y admin pueden moderar los de otros);
+  - los links se pueden clickear;
+  - los mensajes nuevos llegan solos.
+- **Miembros:** sumar gente por email, cambiar roles, quitar miembros o salir del espacio.
+- **Sesión:** las pantallas privadas piden estar logueado, y la sesión se cierra sola cuando vence el token.
+
+### Detalles que cuidé
+
+- **Responsive de 320px a 2000px.** En el celular, la lista de canales se abre como un panel lateral.
+- **Modo claro y oscuro.** Sigue al sistema, o se elige en el menú de la cuenta.
+- **Actualización de mensajes.** Se piden cada 4 segundos, pero sólo con la pestaña a la vista y con conexión. Si la API falla, espera cada vez un poco más antes de reintentar.
+- **Avisos.** Si se corta la conexión, aparece un aviso arriba de la caja de texto. Si llegan mensajes con la pestaña en segundo plano, el título muestra cuántos, por ejemplo `(3) #general`.
+- **Accesibilidad:**
+  - se puede usar sólo con teclado;
+  - el foco siempre se ve;
+  - los formularios tienen labels y errores por campo;
+  - los modales se cierran con Escape;
+  - los lectores de pantalla anuncian sólo los mensajes nuevos.
+- **Carga liviana.** Cada pantalla se descarga recién cuando hace falta, y si algo falla al dibujar una pantalla aparece un aviso con "Recargar" en vez de una página en blanco.
+- **Se puede instalar como app** en el celular o la compu (tiene manifest e íconos).
 
 ## Estructura
 
 ```
 src/
 ├── api/          Cliente HTTP (fetch + token + errores) y funciones por recurso
-├── context/      AuthContext: sesión, login/logout y expiración del token
-├── routes/       ProtectedRoute y GuestRoute
-├── hooks/        useAsync (cargar datos), useAction (enviar acciones), useFormFields
-├── components/   UI reutilizable: Button, Field, Alert, Modal, Avatar, Icon, layouts
-├── pages/        Pantallas (auth, inicio, workspace, ajustes, perfil, 404)
-├── styles/       Tokens de diseño y estilos de cada layout
-└── utils/        Formato de fechas, iniciales, colores
+├── context/      AuthContext: sesión, login, logout y vencimiento del token
+├── routes/       Rutas protegidas (ProtectedRoute) y de invitado (GuestRoute)
+├── hooks/        Carga de datos, formularios, polling, tema y título de la pestaña
+├── components/   Piezas reutilizables: botones, campos, alertas, modales, logo, menú
+├── pages/        Pantallas: auth, inicio, espacio de trabajo, ajustes, perfil y 404
+├── styles/       Colores, tipografías y estilos de cada pantalla
+└── utils/        Formato de fechas, iniciales, colores de avatar y detección de links
 ```
 
-## Rutas
+## Pantallas
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/login`, `/register` | Inicio de sesión y registro |
-| `/verify-email?token=` | Confirmación de email (link del mail) |
-| `/resend-verification`, `/forgot-password` | Reenviar verificación y recuperar contraseña |
-| `/reset-password?token=` | Nueva contraseña (link del mail) |
-| `/` 🔒 | Mis espacios de trabajo |
-| `/workspaces/new` 🔒 | Crear espacio |
-| `/workspaces/:id` 🔒 | Espacio de trabajo (redirige a `#general`) |
-| `/workspaces/:id/channels/:channelId` 🔒 | Canal con sus mensajes |
-| `/workspaces/:id/settings` 🔒 | Detalles, miembros y zona de peligro |
-| `/workspaces/:id/edit` 🔒 | Editar espacio |
-| `/profile` 🔒 | Mi perfil |
+| Ruta | Pantalla | ¿Pide sesión? |
+| --- | --- | --- |
+| `/login`, `/register` | Iniciar sesión y crear cuenta | No |
+| `/verify-email?token=` | Confirmación del email (link del mail) | No |
+| `/resend-verification`, `/forgot-password` | Reenviar confirmación y recuperar contraseña | No |
+| `/reset-password?token=` | Elegir contraseña nueva (link del mail) | No |
+| `/` | Mis espacios de trabajo | Sí |
+| `/workspaces/new` | Crear un espacio | Sí |
+| `/workspaces/:id` | Espacio de trabajo (abre `#general`) | Sí |
+| `/workspaces/:id/channels/:channelId` | Canal con sus mensajes | Sí |
+| `/workspaces/:id/settings` | Datos, miembros y opciones para salir o borrar el espacio | Sí |
+| `/workspaces/:id/edit` | Editar el espacio | Sí |
+| `/profile` | Mi perfil | Sí |
 
-## Instalación local
+## Cómo correrlo
+
+Necesitás Node.js 20 o superior y la API corriendo (ver el [README del backend](../backend/README.md#cómo-correrla)).
 
 ```bash
 cd frontend
@@ -55,18 +73,41 @@ cp .env.example .env      # VITE_API_URL=http://localhost:3000
 npm run dev               # http://localhost:5173
 ```
 
-| Variable | Descripción |
+| Variable | Para qué |
 | --- | --- |
-| `VITE_API_URL` | URL del backend, sin `/api` y sin barra al final |
+| `VITE_API_URL` | URL de la API, sin `/api` y sin barra al final |
 
-## Deploy en Vercel
+Otros comandos:
 
-1. Importar el repositorio con **Root Directory = `frontend`** (framework: Vite).
+| Comando | Qué hace |
+| --- | --- |
+| `npm run build` | Arma la versión de producción en `dist/` |
+| `npm run preview` | Sirve esa versión para probarla |
+| `npm test` | Corre los 37 tests |
+| `npm run test:watch` | Corre los tests cada vez que guardo un cambio |
+
+### Tests
+
+Uso Vitest y Testing Library. Prueban:
+- la caja de mensajes (Enter manda, Shift+Enter hace salto de línea, no manda mensajes vacíos y conserva el texto si falla);
+- los mensajes (links, que no se pueda inyectar HTML y quién puede editar o borrar);
+- el agrupado de mensajes por día y por autor;
+- el polling (pausa, reanudación y espera creciente cuando hay errores);
+- la detección de links;
+- el formato de fechas;
+- el tema;
+- el título de la pestaña;
+- la pantalla de error.
+
+## Deploy (Vercel)
+
+1. Importé el repo en Vercel con **Root Directory = `frontend`** (framework: Vite).
 2. Variable de entorno: `VITE_API_URL=https://chax-api.vercel.app`.
-3. `vercel.json` redirige todas las rutas a `index.html`, así que recargar una ruta interna no da 404.
-4. En el backend, poner la URL del frontend (`https://chax-cxcw.vercel.app`) en `FRONTEND_URL` y `CORS_ORIGINS`, y hacer un Redeploy.
+3. El `vercel.json` manda todas las rutas a `index.html` (así recargar una ruta interna no da 404). También guarda en caché los archivos de `assets/` y agrega cabeceras de seguridad.
+4. En el backend, la URL del frontend (`https://chax-cxcw.vercel.app`) tiene que estar en `FRONTEND_URL` y `CORS_ORIGINS`.
 
-## Autoría y licencia
+## Autor
 
-Desarrollado por **franciscocalvo.dev** ([@FranCalvoDev](https://github.com/FranCalvoDev)) como trabajo integrador final.
+**franciscocalvo.dev** · [@FranCalvoDev](https://github.com/FranCalvoDev)
+
 Licencia [MIT](../LICENSE) © 2026 franciscocalvo.dev.
