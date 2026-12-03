@@ -13,6 +13,7 @@ const PATHS = {
   hash: <path d="M5 9h14M5 15h14M10 3L8 21M16 3l-2 18" />,
   send: <path d="M4 12l16-8-6 16-2.5-6.5L4 12z" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowDown: <path d="M12 5v14M6 13l6 6 6-6" />,
   chevronDown: <path d="M7 10l5 5 5-5" />,
   chevronUp: <path d="M7 14l5-5 5 5" />,

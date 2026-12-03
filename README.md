@@ -47,7 +47,7 @@ Sin Gmail configurado, los mails no se envían: el link de verificación aparece
 
 ```bash
 cd backend && npm test     # 25 tests de la API contra una base en memoria
-cd frontend && npm test    # 37 tests de componentes, hooks y utilidades
+cd frontend && npm test    # 55 tests de componentes, hooks, rutas y utilidades
 ```
 
 ## Estructura del repo

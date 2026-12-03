@@ -54,7 +54,7 @@ export function AuthLayout ({ title, subtitle, children }) {
   return (
     <div className="auth">
       <aside className="auth__aside on-dark">
-        <Logo to="/login" inverse />
+        <Logo to="/" inverse />
         <div className="auth__showcase">
           <p className="auth__lede">Las conversaciones de tu equipo, ordenadas por tema.</p>
           <MockWindow />
@@ -64,7 +64,7 @@ export function AuthLayout ({ title, subtitle, children }) {
 
       <main className="auth__main">
         <div className="auth__panel">
-          <div className="auth__mobile-logo"><Logo to="/login" /></div>
+          <div className="auth__mobile-logo"><Logo to="/" /></div>
           <h1 className="auth__title">{title}</h1>
           {subtitle && <p className="auth__subtitle">{subtitle}</p>}
           {children}

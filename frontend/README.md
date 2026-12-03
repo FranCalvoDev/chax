@@ -7,6 +7,7 @@ Este es el frontend de **Chax**, hecho con React 19, Vite y React Router. Toda l
 
 ## Qué tiene
 
+- **Portada** (`/`, para quien no inició sesión): presenta Chax con una conversación de ejemplo que se escribe sola, explica cómo funciona en tres pasos y lleva a crear la cuenta. Respeta el modo oscuro y la opción de reducir movimiento, y se descarga aparte para no pesar en la app.
 - **Cuenta:** registro, confirmación del email, reenvío del mail, login, recuperación de contraseña y edición del perfil.
 - **Espacios de trabajo** (entidad principal): listado, detalle, crear, editar y borrar.
 - **Canales** (entidad relacionada): listado en la barra lateral, crear, editar y borrar.
@@ -54,7 +55,7 @@ src/
 | `/verify-email?token=` | Confirmación del email (link del mail) | No |
 | `/resend-verification`, `/forgot-password` | Reenviar confirmación y recuperar contraseña | No |
 | `/reset-password?token=` | Elegir contraseña nueva (link del mail) | No |
-| `/` | Mis espacios de trabajo | Sí |
+| `/` | Portada si no iniciaste sesión; "Mis espacios de trabajo" si ya la iniciaste | No / Sí |
 | `/workspaces/new` | Crear un espacio | Sí |
 | `/workspaces/:id` | Espacio de trabajo (abre `#general`) | Sí |
 | `/workspaces/:id/channels/:channelId` | Canal con sus mensajes | Sí |
@@ -83,7 +84,7 @@ Otros comandos:
 | --- | --- |
 | `npm run build` | Arma la versión de producción en `dist/` |
 | `npm run preview` | Sirve esa versión para probarla |
-| `npm test` | Corre los 37 tests |
+| `npm test` | Corre los 55 tests |
 | `npm run test:watch` | Corre los tests cada vez que guardo un cambio |
 
 ### Tests
@@ -97,7 +98,9 @@ Uso Vitest y Testing Library. Prueban:
 - el formato de fechas;
 - el tema;
 - el título de la pestaña;
-- la pantalla de error.
+- la pantalla de error;
+- la portada (titular, botones, secciones y anclas) y su conversación animada, que se pausa con la pestaña oculta y queda quieta con "reducir movimiento";
+- qué se muestra en `/` según el estado de la sesión, y que las rutas privadas siguen mandando al login.
 
 ## Deploy (Vercel)
 
