@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { Logo } from './Logo.jsx'
 import { Avatar } from './ui.jsx'
 
@@ -49,6 +50,7 @@ function MockWindow () {
 
 /** Layout de dos columnas para registro, login y recuperación de cuenta */
 export function AuthLayout ({ title, subtitle, children }) {
+  useDocumentTitle(title)
   return (
     <div className="auth">
       <aside className="auth__aside on-dark">

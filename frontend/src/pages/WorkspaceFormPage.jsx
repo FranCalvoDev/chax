@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { workspacesApi } from '../api/workspaces.api.js'
 import { useAction, useAsync } from '../hooks/useAsync.js'
 import { useFormFields } from '../hooks/useFormFields.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { AppHeader } from '../components/AppHeader.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Alert, Button, ErrorAlert, Field, LoadingBlock } from '../components/ui.jsx'
@@ -21,6 +22,7 @@ export default function WorkspaceFormPage () {
     [workspaceId]
   )
   const workspace = current.data?.data.workspace
+  useDocumentTitle(isEdit ? (workspace ? `Editar · ${workspace.name}` : 'Editar espacio') : 'Nuevo espacio de trabajo')
 
   useEffect(() => {
     if (workspace) setValues({ name: workspace.name, description: workspace.description ?? '' })

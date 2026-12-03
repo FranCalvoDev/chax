@@ -5,35 +5,16 @@ import { useAction, useAsync } from '../../hooks/useAsync.js'
 import { ConfirmDialog } from '../../components/Modal.jsx'
 import { Icon } from '../../components/Icon.jsx'
 import { Button, ErrorAlert } from '../../components/ui.jsx'
-import { formatDay } from '../../utils/format.js'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
+import { usePolling } from '../../hooks/usePolling.js'
+import { useOnlineStatus, usePageVisible } from '../../hooks/useBrowserState.js'
+import { groupByDay } from './groupMessages.js'
 import { MessageItem } from './MessageItem.jsx'
 import { Composer } from './Composer.jsx'
 
 const POLL_INTERVAL_MS = 4000
 const PAGE_SIZE = 100
-const GROUP_WINDOW_MS = 5 * 60 * 1000
 const NEAR_BOTTOM_PX = 120
-
-/**
- * Agrupa los mensajes por día (para el separador fijo) y marca cuáles van
- * pegados al anterior: mismo autor dentro de los 5 minutos.
- */
-function groupByDay (messages) {
-  const days = []
-  messages.forEach((message, index) => {
-    const previous = messages[index - 1]
-    const dayKey = new Date(message.createdAt).toDateString()
-    if (!days.length || days.at(-1).key !== dayKey) days.push({ key: dayKey, label: formatDay(message.createdAt), items: [] })
-    const grouped = Boolean(
-      previous &&
-      new Date(previous.createdAt).toDateString() === dayKey &&
-      previous.author?.id === message.author?.id &&
-      new Date(message.createdAt) - new Date(previous.createdAt) < GROUP_WINDOW_MS
-    )
-    days.at(-1).items.push({ message, grouped })
-  })
-  return days
-}
 
 /** Filas grises con la forma de un mensaje: la estructura no salta al cargar */
 function MessageSkeleton () {
@@ -81,22 +62,27 @@ export function ChannelView ({ workspace, channel, canManage, leading, onEditCha
   const messages = data ?? []
   if (data && knownIds.current === null) knownIds.current = new Set(data.map(message => message.id))
 
-  // Actualización periódica (sólo con la pestaña visible)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') reload({ silent: true })
-    }, POLL_INTERVAL_MS)
-    return () => clearInterval(interval)
-  }, [reload])
+  // Actualización periódica: se pausa con la pestaña oculta o sin red (ver usePolling)
+  usePolling(async () => (await reload({ silent: true })) !== undefined, POLL_INTERVAL_MS)
+
+  // Mensajes de otros que llegaron con la pestaña oculta: van al título como "(3)"
+  const visible = usePageVisible()
+  const [unseen, setUnseen] = useState(0)
+  useEffect(() => { if (visible) setUnseen(0) }, [visible])
+  useDocumentTitle(`${unseen ? `(${unseen}) ` : ''}#${channel.name} · ${workspace.name}`)
 
   // Mantener el scroll abajo si el usuario ya estaba abajo; si no, avisar que hay mensajes nuevos
   useLayoutEffect(() => {
     const list = listRef.current
-    const arrived = messages.some(message => !knownIds.current?.has(message.id))
+    const arrived = messages.filter(message => !knownIds.current?.has(message.id))
     if (list && stickToBottom.current) list.scrollTop = list.scrollHeight
-    else if (arrived) setHasNew(true)
+    else if (arrived.length) setHasNew(true)
+    if (document.visibilityState !== 'visible') {
+      const fromOthers = arrived.filter(message => message.author?.id !== user.id).length
+      if (fromOthers) setUnseen(count => count + fromOthers)
+    }
     messages.forEach(message => knownIds.current?.add(message.id))
-  }, [messages])
+  }, [messages, user.id])
 
   function handleScroll () {
     const list = listRef.current
@@ -141,7 +127,14 @@ export function ChannelView ({ workspace, channel, canManage, leading, onEditCha
     onChannelDeleted(channel.id)
   })
 
-  const reconnecting = Boolean(error && data)
+  const online = useOnlineStatus()
+  const connectionNotice = !data
+    ? null
+    : !online
+        ? 'Sin conexión. Los mensajes nuevos van a aparecer cuando vuelva.'
+        : error
+          ? 'Se perdió la conexión. Reintentando…'
+          : null
 
   return (
     <>
@@ -207,10 +200,10 @@ export function ChannelView ({ workspace, channel, canManage, leading, onEditCha
           </button>
         )}
         <div role="status" className="conn-status">
-          {reconnecting && (
+          {connectionNotice && (
             <p className="conn-strip">
               <span className="conn-strip__dot" aria-hidden="true" />
-              Se perdió la conexión. Reintentando… <span className="conn-strip__note">Lo que ya cargó sigue acá.</span>
+              {connectionNotice} <span className="conn-strip__note">Lo que ya cargó sigue acá.</span>
             </p>
           )}
         </div>

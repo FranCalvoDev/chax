@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { workspacesApi } from '../api/workspaces.api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAsync } from '../hooks/useAsync.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { AppHeader } from '../components/AppHeader.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Avatar, Button, EmptyState, ErrorAlert, RoleBadge } from '../components/ui.jsx'
@@ -26,6 +27,7 @@ function WorkspaceListSkeleton () {
 
 export default function HomePage () {
   const { user } = useAuth()
+  useDocumentTitle('Mis espacios de trabajo')
   const { data, error, loading, reload } = useAsync(() => workspacesApi.list(), [])
   const workspaces = data?.data.workspaces ?? []
   const firstName = user?.name.split(' ')[0]

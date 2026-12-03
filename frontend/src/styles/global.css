@@ -8,47 +8,67 @@
    Nunca como decoración ni como color de texto sobre fondo claro.
    ========================================================================== */
 
+/* Tema: sigue al sistema; el usuario puede fijarlo (data-theme en <html>).
+   Cada token lleva su valor claro y oscuro con light-dark(). El oscuro es
+   tinta cálida, no gris azulado: la misma paleta con la luz apagada. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
 :root {
   /* Papel y tinta */
-  --paper: #f6f4ef;
-  --surface: #fdfcf9;
-  --surface-sunk: #f0ede6;
-  --rule: #e4dfd5;
-  --rule-strong: #cdc6b8;
-  --ink: #1c1a17;
-  --ink-soft: #4f4a43;
-  --ink-faint: #68625a;
+  --paper: light-dark(#f6f4ef, #131211);
+  --surface: light-dark(#fdfcf9, #1b1a17);
+  --surface-sunk: light-dark(#f0ede6, #24221f);
+  --rule: light-dark(#e4dfd5, #2e2b27);
+  --rule-strong: light-dark(#cdc6b8, #46423b);
+  --ink: light-dark(#1c1a17, #ebe6dc);
+  --ink-soft: light-dark(#4f4a43, #bab3a6);
+  --ink-faint: light-dark(#68625a, #979083);
+  --ink-placeholder: light-dark(#776f63, #8f887b);
 
-  /* Pino: estructura y acciones principales */
-  --pine: #1e4d45;
-  --pine-hover: #163b35;
-  --pine-wash: #e3ece8;
-  --pine-deep: #16302b;
-  --pine-deep-raise: #1f3f39;
+  /* Pino: --pine es relleno (botones con texto blanco); --pine-text es para
+     texto, links y foco sobre el fondo de la página */
+  --pine: light-dark(#1e4d45, #2b6c60);
+  --pine-hover: light-dark(#163b35, #337d70);
+  --pine-text: light-dark(#1e4d45, #86c9b8);
+  --pine-wash: light-dark(#e3ece8, #1a2b27);
+  --pine-deep: light-dark(#16302b, #0f211d);
+  --pine-deep-raise: light-dark(#1f3f39, #193630);
   --pine-deep-rule: rgb(255 255 255 / 0.09);
   --on-pine: #dbe5e0;
   --on-pine-faint: #9fb5ad;
 
   /* Señal */
   --signal: #e39a2f;
-  --signal-wash: #fbf0dc;
-  --signal-ink: #7c4f0d;
+  --signal-wash: light-dark(#fbf0dc, #352813);
+  --signal-ink: light-dark(#7c4f0d, #f0c27f);
+  --owner-rule: light-dark(#d9b77e, #6e5326);
+  --admin-rule: light-dark(#a9c2b9, #2f5a51);
 
-  /* Estados */
-  --danger: #b1352a;
-  --danger-hover: #932a21;
-  --danger-wash: #f8ebe7;
-  --success: #3b6a2c;
-  --success-wash: #ecf2e5;
-  --info: #2e5476;
-  --info-wash: #e8eef3;
+  /* Estados: --x para texto y bordes, --x-fill para fondos con texto blanco */
+  --danger: light-dark(#b1352a, #f0897c);
+  --danger-fill: light-dark(#b1352a, #b23b30);
+  --danger-hover: light-dark(#932a21, #c2463a);
+  --danger-wash: light-dark(#f8ebe7, #2e1c19);
+  --danger-ink: light-dark(#6e1f18, #f6c1b9);
+  --danger-rule: light-dark(#e7c7bf, #57302a);
+  --success: light-dark(#3b6a2c, #96c784);
+  --success-wash: light-dark(#ecf2e5, #1c2618);
+  --success-ink: light-dark(#284a1d, #c3e0b6);
+  --info: light-dark(#2e5476, #8fb5d8);
+  --info-wash: light-dark(#e8eef3, #18222c);
+  --info-ink: light-dark(#1d3a53, #bfd5ea);
 
   /* Forma */
   --radius-xs: 3px;
   --radius-sm: 5px;
   --radius-md: 7px;
-  --shadow-pop: 0 1px 2px rgb(28 26 23 / 0.06), 0 8px 24px rgb(28 26 23 / 0.12);
-  --shadow-modal: 0 2px 4px rgb(28 26 23 / 0.08), 0 24px 64px rgb(28 26 23 / 0.22);
+  --shadow-soft: light-dark(rgb(28 26 23 / 0.07), rgb(0 0 0 / 0.3));
+  --shadow-strong: light-dark(rgb(28 26 23 / 0.16), rgb(0 0 0 / 0.5));
+  --shadow-pop: 0 1px 2px var(--shadow-soft), 0 8px 24px var(--shadow-strong);
+  --shadow-modal: 0 2px 4px var(--shadow-soft), 0 24px 64px var(--shadow-strong);
+  --scrim: light-dark(rgb(28 26 23 / 0.5), rgb(0 0 0 / 0.62));
 
   --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -75,7 +95,7 @@ body {
 img, svg { display: block; max-width: 100%; }
 input, button, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-a { color: var(--pine); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a { color: var(--pine-text); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 h1, h2, h3 { font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; overflow-wrap: anywhere; }
 p { overflow-wrap: anywhere; }
 strong { font-weight: 600; }
@@ -84,7 +104,7 @@ strong { font-weight: 600; }
 
 /* Foco: anillo sólido y visible (≥3:1) en fondo claro y en fondo oscuro */
 :focus-visible {
-  outline: 2px solid var(--pine);
+  outline: 2px solid var(--pine-text);
   outline-offset: 2px;
 }
 .on-dark :focus-visible { outline-color: var(--signal); }
@@ -128,7 +148,7 @@ strong { font-weight: 600; }
 .btn--ghost { background: transparent; color: var(--ink-soft); }
 .btn--ghost:hover:not(:disabled) { background: var(--surface-sunk); color: var(--ink); }
 
-.btn--danger { background: var(--danger); color: #fff; }
+.btn--danger { background: var(--danger-fill); color: #fff; }
 .btn--danger:hover:not(:disabled) { background: var(--danger-hover); }
 
 .btn--block { width: 100%; }
@@ -171,9 +191,9 @@ strong { font-weight: 600; }
   font-size: 1rem; /* 16px evita el zoom automático en iOS */
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
-.input::placeholder { color: #776f63; }
+.input::placeholder { color: var(--ink-placeholder); }
 .input:hover:not(:disabled) { border-color: var(--ink-faint); }
-.input:focus { outline: none; border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); }
+.input:focus { outline: none; border-color: var(--pine-text); box-shadow: inset 0 0 0 1px var(--pine-text); }
 .input:disabled { background: var(--surface-sunk); color: var(--ink-soft); cursor: not-allowed; }
 .input[aria-invalid="true"] { border-color: var(--danger); }
 .input[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 1px var(--danger); }
@@ -189,23 +209,23 @@ select.input { appearance: auto; }
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   font-size: 0.9rem;
 }
-.alert--error { background: var(--danger-wash); border-color: var(--danger); color: #6e1f18; }
-.alert--success { background: var(--success-wash); border-color: var(--success); color: #284a1d; }
-.alert--info { background: var(--info-wash); border-color: var(--info); color: #1d3a53; }
+.alert--error { background: var(--danger-wash); border-color: var(--danger); color: var(--danger-ink); }
+.alert--success { background: var(--success-wash); border-color: var(--success); color: var(--success-ink); }
+.alert--info { background: var(--info-wash); border-color: var(--info); color: var(--info-ink); }
 .alert a { color: inherit; font-weight: 600; }
 
 /* ---------- Carga ---------- */
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgb(30 77 69 / 0.2);
-  border-top-color: var(--pine);
+  border: 2px solid color-mix(in srgb, var(--pine-text) 20%, transparent);
+  border-top-color: var(--pine-text);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;
 }
 .btn .spinner { width: 15px; height: 15px; border-color: rgb(255 255 255 / 0.35); border-top-color: currentColor; }
-.btn--secondary .spinner, .btn--ghost .spinner { border-color: rgb(28 26 23 / 0.15); border-top-color: currentColor; }
+.btn--secondary .spinner, .btn--ghost .spinner { border-color: color-mix(in srgb, currentColor 18%, transparent); border-top-color: currentColor; }
 .loading-block {
   display: flex;
   align-items: center;
@@ -259,8 +279,8 @@ select.input { appearance: auto; }
   vertical-align: 0.08em;
   white-space: nowrap;
 }
-.badge--owner { border-color: #d9b77e; color: var(--signal-ink); background: var(--signal-wash); }
-.badge--admin { border-color: #a9c2b9; color: var(--pine); background: var(--pine-wash); }
+.badge--owner { border-color: var(--owner-rule); color: var(--signal-ink); background: var(--signal-wash); }
+.badge--admin { border-color: var(--admin-rule); color: var(--pine-text); background: var(--pine-wash); }
 
 /* ---------- Modal ---------- */
 .modal-backdrop {
@@ -271,7 +291,7 @@ select.input { appearance: auto; }
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgb(28 26 23 / 0.5);
+  background: var(--scrim);
   animation: fade-in 0.12s ease;
 }
 .modal {

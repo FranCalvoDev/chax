@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { authApi } from '../api/auth.api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAction } from '../hooks/useAsync.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { AppHeader } from '../components/AppHeader.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Alert, Avatar, Button, ErrorAlert, Field } from '../components/ui.jsx'
@@ -10,6 +11,7 @@ import { formatDate } from '../utils/format.js'
 
 export default function ProfilePage () {
   const { user, setUser } = useAuth()
+  useDocumentTitle('Mi perfil')
   const [name, setName] = useState(user.name)
   const [saved, setSaved] = useState(false)
   const save = useAction(authApi.updateMe)

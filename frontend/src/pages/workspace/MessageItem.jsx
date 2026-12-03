@@ -1,7 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Icon } from '../../components/Icon.jsx'
 import { Avatar, Button, ErrorAlert } from '../../components/ui.jsx'
 import { formatTime } from '../../utils/format.js'
+import { splitLinks } from '../../utils/linkify.js'
+
+/** Texto del mensaje con los links clickeables (abren en otra pestaña) */
+function MessageText ({ content }) {
+  const parts = useMemo(() => splitLinks(content), [content])
+  return parts.map((part, index) => (part.type === 'link'
+    ? <a key={index} className="message__link" href={part.href} target="_blank" rel="noopener noreferrer nofollow">{part.text}</a>
+    : part.text))
+}
 
 export function MessageItem ({ message, grouped, fresh = false, isOwn, canModerate, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false)
@@ -99,7 +108,7 @@ export function MessageItem ({ message, grouped, fresh = false, isOwn, canModera
             )
           : (
             <p className="message__content">
-              {message.content}
+              <MessageText content={message.content} />
               {message.edited && <span className="message__edited"> (editado)</span>}
             </p>
             )}

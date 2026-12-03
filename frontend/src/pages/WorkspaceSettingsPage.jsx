@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { membersApi, workspacesApi } from '../api/workspaces.api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAction, useAsync } from '../hooks/useAsync.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { AppHeader } from '../components/AppHeader.jsx'
 import { ConfirmDialog } from '../components/Modal.jsx'
 import { Icon } from '../components/Icon.jsx'
@@ -28,6 +29,7 @@ export default function WorkspaceSettingsPage () {
   const members = data?.members ?? []
   const myRole = workspace?.role
   const me = members.find(member => member.user?.id === user.id)
+  useDocumentTitle(workspace ? `Ajustes · ${workspace.name}` : 'Ajustes')
 
   const confirm = useAction(async () => {
     const { type, member } = pendingAction

@@ -1,8 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useTheme } from '../hooks/useTheme.js'
 import { Icon } from './Icon.jsx'
 import { Avatar } from './ui.jsx'
+
+const THEMES = [['system', 'Sistema'], ['light', 'Claro'], ['dark', 'Oscuro']]
+const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]'
 
 /**
  * Menú de la cuenta. Se usa en la cabecera (abre hacia abajo) y al pie de la
@@ -12,6 +16,7 @@ import { Avatar } from './ui.jsx'
 export function UserMenu ({ placement = 'down', tone = 'light' }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [theme, setTheme] = useTheme()
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const triggerRef = useRef(null)
@@ -19,7 +24,7 @@ export function UserMenu ({ placement = 'down', tone = 'light' }) {
 
   useEffect(() => {
     if (!open) return
-    const items = () => [...rootRef.current.querySelectorAll('[role="menuitem"]')]
+    const items = () => [...rootRef.current.querySelectorAll(ITEM_SELECTOR)]
     items()[0]?.focus()
 
     function handleOutside (event) {
@@ -84,6 +89,23 @@ export function UserMenu ({ placement = 'down', tone = 'light' }) {
           <Link role="menuitem" className="user-menu__item" to="/profile" onClick={close}>
             <Icon name="user" /> Mi perfil
           </Link>
+          <div className="user-menu__theme" role="group" aria-labelledby={`${menuId}-theme`}>
+            <span className="user-menu__label" id={`${menuId}-theme`}>Tema</span>
+            <div className="user-menu__segments">
+              {THEMES.map(([value, label]) => (
+                <button
+                  key={value}
+                  role="menuitemradio"
+                  type="button"
+                  aria-checked={theme === value}
+                  className="user-menu__segment"
+                  onClick={() => setTheme(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           <button role="menuitem" type="button" className="user-menu__item user-menu__item--danger" onClick={handleLogout}>
             <Icon name="logout" /> Cerrar sesión
           </button>

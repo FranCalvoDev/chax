@@ -72,7 +72,7 @@
 .mock__body .messages__day { position: static; padding: 6px 14px; }
 .mock__body .avatar { width: 30px; height: 30px; font-size: 0.7rem; }
 .mock__body .message { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
-.mock__composer { margin: 0 12px 12px; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: #8b8478; }
+.mock__composer { margin: 0 12px 12px; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: var(--ink-placeholder); }
 
 .auth__main {
   display: flex;
@@ -120,7 +120,7 @@
   top: 0;
   z-index: 50;
   height: var(--header-height);
-  background: rgb(246 244 239 / 0.92);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--rule);
 }
@@ -188,6 +188,27 @@
 .user-menu__item:hover, .user-menu__item:focus-visible { background: var(--surface-sunk); }
 .user-menu__item:focus-visible { outline-offset: -2px; }
 .user-menu__item--danger, .user-menu__item--danger svg { color: var(--danger); }
+/* El menú es una superficie clara aunque abra sobre la barra oscura */
+.on-dark .user-menu__dropdown :focus-visible { outline-color: var(--pine-text); }
+
+/* Tema: control segmentado Sistema / Claro / Oscuro */
+.user-menu__theme { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px 6px 10px; margin: 4px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.user-menu__label { font-size: 0.9rem; }
+.user-menu__segments { display: flex; padding: 2px; border-radius: var(--radius-sm); background: var(--surface-sunk); }
+.user-menu__segment {
+  min-height: 28px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.user-menu__segment:hover { color: var(--ink); }
+.user-menu__segment:focus-visible { outline-offset: -2px; }
+.user-menu__segment[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule-strong); }
+@media (pointer: coarse) { .user-menu__segment { min-height: 40px; padding: 6px 10px; } }
 
 /* Variante: pie de la barra lateral, abre hacia arriba */
 .user-menu--up { width: 100%; }
@@ -239,7 +260,7 @@
 .section { padding: 22px 24px 24px; margin-bottom: 20px; }
 .section__title { font-size: 1.02rem; margin-bottom: 4px; }
 .section__subtitle { color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 18px; }
-.section--danger { border-color: #e7c7bf; }
+.section--danger { border-color: var(--danger-rule); }
 .section--danger .section__title { color: var(--danger); }
 .section__actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
@@ -427,7 +448,7 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
     inset: 0;
     z-index: 55;
     display: block;
-    background: rgb(28 26 23 / 0.45);
+    background: var(--scrim);
     animation: fade-in 0.15s ease;
   }
   .menu-toggle { display: inline-flex; margin-left: -6px; color: var(--ink-soft); }
@@ -536,12 +557,14 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
 .message__time { font-family: var(--font-mono); font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--ink-faint); }
 .message__edited { font-size: 0.78rem; color: var(--ink-faint); }
 .message__content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.message__link { color: var(--pine-text); text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.message__link:hover { text-decoration-color: currentColor; }
 
 /* Recién llegado (por polling o recién enviado): barra ámbar que se apaga sola */
 .message--fresh { animation: arrived 2.8s ease-out; }
 @keyframes arrived {
   0%, 35% { box-shadow: inset 3px 0 0 var(--signal); background: var(--signal-wash); }
-  100% { box-shadow: inset 3px 0 0 rgb(227 154 47 / 0); background: rgb(251 240 220 / 0); }
+  100% { box-shadow: inset 3px 0 0 transparent; background: transparent; }
 }
 
 .message__tools {
@@ -592,7 +615,7 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
   border: none;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   font-size: 0.85rem;
   font-weight: 600;
   box-shadow: var(--shadow-pop);
@@ -600,7 +623,7 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
   animation: rise 0.16s ease-out;
 }
 .jump-pill svg { width: 15px; height: 15px; color: var(--signal); }
-.jump-pill:hover { background: #33302b; }
+.jump-pill:hover { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); }
 
 .conn-strip {
   display: flex;
@@ -632,7 +655,7 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 .conn-status:not(:empty) + .composer .composer__box { border-top-left-radius: 0; border-top-right-radius: 0; }
-.composer__box:focus-within { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); }
+.composer__box:focus-within { border-color: var(--pine-text); box-shadow: inset 0 0 0 1px var(--pine-text); }
 .composer__input {
   flex: 1;
   min-height: 38px;
@@ -646,7 +669,7 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
   overflow-y: hidden;
 }
 .composer__input:focus { outline: none; }
-.composer__input::placeholder { color: #776f63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.composer__input::placeholder { color: var(--ink-placeholder); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .composer__send {
   display: inline-flex;
   align-items: center;
@@ -741,3 +764,9 @@ a.ws-row:hover .ws-row__go { transform: translateX(2px); color: var(--ink); }
   color: var(--ink);
 }
 .not-found__code::after { content: ""; display: inline-block; width: 0.16em; height: 0.16em; margin-left: 0.08em; border-radius: 50%; background: var(--signal); }
+.not-found__body { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 460px; }
+.not-found__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* ---------- Carga de una pantalla (lazy) ----------
+   Aparece recién a los 300ms: en conexiones rápidas no hay parpadeo */
+.page-fallback { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; animation: fade-in 0.2s ease 0.3s both; }

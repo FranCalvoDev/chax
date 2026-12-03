@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { channelsApi, workspacesApi } from '../../api/workspaces.api.js'
 import { useAsync } from '../../hooks/useAsync.js'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { AppHeader } from '../../components/AppHeader.jsx'
 import { Icon } from '../../components/Icon.jsx'
 import { EmptyState, LoadingBlock } from '../../components/ui.jsx'
@@ -31,6 +32,8 @@ export default function WorkspacePage () {
   const channels = data?.channels ?? []
   const activeChannel = channels.find(channel => channel.id === channelId)
   const manage = canManage(workspace?.role)
+  // Con un canal abierto, el título lo pone ChannelView
+  useDocumentTitle(error ? 'Espacio no disponible' : activeChannel ? null : workspace?.name ?? null)
 
   // Sin canal en la URL: abrimos #general (o el primero)
   useEffect(() => {
