@@ -14,7 +14,9 @@
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "license": "MIT",
-  "author": "franciscocalvo.dev",
+  "author": "franciscocalvo.dev <franciscocalvo.dev@gmail.com>",
+  "repository": { "type": "git", "url": "git+https://github.com/FranCalvoDev/chax.git", "directory": "backend" },
+  "homepage": "https://chax-api.vercel.app",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",

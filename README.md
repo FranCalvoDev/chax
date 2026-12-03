@@ -4,8 +4,8 @@
 
 | | Tecnología | Deploy |
 | --- | --- | --- |
-| [Backend](backend/README.md) | Node.js · Express 5 · MongoDB · JWT · bcrypt · Nodemailer | `https://TU-BACKEND.vercel.app` _(completar)_ |
-| [Frontend](frontend/README.md) | React 19 · Vite · React Router | `https://TU-FRONTEND.vercel.app` _(completar)_ |
+| [Backend](backend/README.md) | Node.js · Express 5 · MongoDB · JWT · bcrypt · Nodemailer | [https://chax-api.vercel.app](https://chax-api.vercel.app) |
+| [Frontend](frontend/README.md) | React 19 · Vite · React Router | [https://chax-cxcw.vercel.app](https://chax-cxcw.vercel.app) |
 
 - Documentación de los endpoints: [backend/README.md](backend/README.md#endpoints)
 - Colección de Postman: [backend/docs/chax-api.postman_collection.json](backend/docs/chax-api.postman_collection.json)
@@ -44,3 +44,8 @@ chax/
 ├── backend/    API REST (routes → controllers → services → repositories)
 └── frontend/   SPA en React
 ```
+
+## Autoría y licencia
+
+Desarrollado por **franciscocalvo.dev** ([@FranCalvoDev](https://github.com/FranCalvoDev)) como trabajo integrador final.
+Licencia [MIT](LICENSE) © 2026 franciscocalvo.dev.

@@ -1,6 +1,10 @@
 {
   "name": "chax-web",
   "private": true,
+  "author": "franciscocalvo.dev <franciscocalvo.dev@gmail.com>",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/FranCalvoDev/chax.git", "directory": "frontend" },
+  "homepage": "https://chax-cxcw.vercel.app",
   "version": "1.0.0",
   "description": "Cliente web de Chax: espacios de trabajo, canales y mensajes para equipos",
   "type": "module",

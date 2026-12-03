@@ -3,8 +3,9 @@
 API REST de **Chax**, una app para que los equipos se organicen en **espacios de trabajo** con **canales** y **mensajes**.
 Está hecha con Node.js, Express 5 y MongoDB (Mongoose).
 
-- **Deploy:** `https://TU-BACKEND.vercel.app` _(completar)_
-- **Colección de Postman:** [`docs/chax-api.postman_collection.json`](docs/chax-api.postman_collection.json)
+- **Deploy:** [https://chax-api.vercel.app](https://chax-api.vercel.app) (probar con [`/api/health`](https://chax-api.vercel.app/api/health))
+- **Frontend:** [https://chax-cxcw.vercel.app](https://chax-cxcw.vercel.app)
+- **Colección de Postman:** [`docs/chax-api.postman_collection.json`](docs/chax-api.postman_collection.json). Importarla en Postman; la variable `baseUrl` apunta a la API desplegada (para probar en local, cambiarla a `http://localhost:3000`).
 
 ## Tecnologías
 
@@ -187,7 +188,14 @@ Todas las respuestas tienen el formato `{ ok, message?, data? }`. Las de error s
 
 ## Deploy en Vercel
 
-1. Importar el repositorio en Vercel con **Root Directory = `backend`**. `vercel.json` ya está configurado.
-2. Cargar las variables de entorno de la tabla de arriba, con `NODE_ENV=production`.
+1. Importar el repositorio en Vercel con **Root Directory = `backend`** y el preset **Express**. `vercel.json` ya está configurado.
+2. Cargar las variables de entorno de la tabla de arriba, con `NODE_ENV=production`, `FRONTEND_URL=https://chax-cxcw.vercel.app` y `CORS_ORIGINS=https://chax-cxcw.vercel.app`.
 3. En MongoDB Atlas, permitir el acceso desde cualquier IP (`0.0.0.0/0`), porque Vercel no tiene IPs fijas.
-4. Probar con `GET https://TU-BACKEND.vercel.app/api/health`.
+4. Probar con `GET https://chax-api.vercel.app/api/health`.
+
+Cada cambio de variables de entorno requiere un **Redeploy** para aplicarse.
+
+## Autoría y licencia
+
+Desarrollado por **franciscocalvo.dev** ([@FranCalvoDev](https://github.com/FranCalvoDev)) como trabajo integrador final.
+Licencia [MIT](../LICENSE) © 2026 franciscocalvo.dev.

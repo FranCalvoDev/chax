@@ -2,7 +2,8 @@
 
 Cliente web de **Chax**, hecho con React 19 + Vite + React Router. Consume la [API de Chax](../backend/README.md).
 
-- **Deploy:** `https://TU-FRONTEND.vercel.app` _(completar)_
+- **Deploy:** [https://chax-cxcw.vercel.app](https://chax-cxcw.vercel.app)
+- **API:** [https://chax-api.vercel.app](https://chax-api.vercel.app) ([documentación de endpoints](../backend/README.md#endpoints))
 
 ## Funcionalidades
 
@@ -61,6 +62,11 @@ npm run dev               # http://localhost:5173
 ## Deploy en Vercel
 
 1. Importar el repositorio con **Root Directory = `frontend`** (framework: Vite).
-2. Variable de entorno: `VITE_API_URL=https://TU-BACKEND.vercel.app`.
+2. Variable de entorno: `VITE_API_URL=https://chax-api.vercel.app`.
 3. `vercel.json` redirige todas las rutas a `index.html`, así que recargar una ruta interna no da 404.
-4. En el backend, poner la URL del frontend en `FRONTEND_URL` y `CORS_ORIGINS`.
+4. En el backend, poner la URL del frontend (`https://chax-cxcw.vercel.app`) en `FRONTEND_URL` y `CORS_ORIGINS`, y hacer un Redeploy.
+
+## Autoría y licencia
+
+Desarrollado por **franciscocalvo.dev** ([@FranCalvoDev](https://github.com/FranCalvoDev)) como trabajo integrador final.
+Licencia [MIT](../LICENSE) © 2026 franciscocalvo.dev.
